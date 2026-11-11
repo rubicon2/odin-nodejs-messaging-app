@@ -4,7 +4,7 @@ export const alphanumericErrorMsg = () =>
 export const intErrorMsg = () => 'Should be a whole number';
 
 export const lengthErrorMsg = (min: number, max: number) =>
-  `Should be between ${min} and ${max} characters long`;
+  `Should be between ${min.toLocaleString()} and ${max.toLocaleString()} characters long`;
 
 export const nonMatchingPasswordsErrorObj = (path = ['passwordConfirm']) => ({
   error: 'Passwords do not match',
