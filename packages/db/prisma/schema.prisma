@@ -46,7 +46,7 @@ model Chat {
 model Message {
   id          String   @id @default(uuid())
   createdAt   DateTime @default(now())
-  textContent String
+  textContent String   @db.VarChar(1000)
   chatId      String
   chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
   sentById    String?
