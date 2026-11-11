@@ -44,13 +44,16 @@ model Chat {
 }
 
 model Message {
-  id          String   @id @default(uuid())
-  createdAt   DateTime @default(now())
-  textContent String   @db.VarChar(1000)
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  textContent String    @db.VarChar(1000)
   chatId      String
-  chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat        Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
   sentById    String?
-  sentBy      User?    @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  sentBy      User?     @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  inReplyToId String?
+  inReplyTo   Message?  @relation("replies", fields: [inReplyToId], references: [id], onDelete: SetNull)
+  replies     Message[] @relation("replies")
 }
 
 model Invite {
