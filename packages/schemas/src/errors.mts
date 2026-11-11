@@ -15,3 +15,5 @@ export const intErrorMsg = () => 'Should be a whole number';
 export const sortOrderErrorMsg = () => 'Should be asc or desc';
 
 export const notUuidMsg = () => 'Should be a uuid';
+
+export const notObjectMsg = () => 'Should be an object';
