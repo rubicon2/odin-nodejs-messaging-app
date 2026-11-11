@@ -37,7 +37,7 @@ model Chat {
   updatedAt    DateTime  @updatedAt
   title        String?   @db.VarChar(255)
   createdById  String?
-  createdBy    User?      @relation("createdChats", fields:[createdById], references: [id], onDelete: SetNull)
+  createdBy    User?     @relation("createdChats", fields:[createdById], references: [id], onDelete: SetNull)
   invites      Invite[]
   participants User[]    @relation("chats")
   messages     Message[]
@@ -50,7 +50,7 @@ model Message {
   chatId      String
   chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
   sentById    String?
-  sentBy      User?     @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  sentBy      User?    @relation(fields: [sentById], references: [id], onDelete: SetNull)
 }
 
 model Invite {
