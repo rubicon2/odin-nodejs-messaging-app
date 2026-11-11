@@ -39,3 +39,16 @@ export const inviteData = (
   inviteeId,
   createdAt: new Date(Date.now()),
 });
+
+export const messageData = (
+  chatId: string,
+  sentById?: string,
+  inReplyToId?: string,
+): Prisma.MessageModel => ({
+  id: crypto.randomUUID(),
+  chatId,
+  createdAt: new Date(Date.now()),
+  sentById: sentById ?? null,
+  inReplyToId: inReplyToId ?? null,
+  textContent: 'My message text content',
+});
