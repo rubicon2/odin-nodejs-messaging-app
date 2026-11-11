@@ -52,6 +52,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.post.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each(Object.values(chainValidationTestCaseData))(
         'returns an appropriate error when $testType',
         ({ badInput, expectedErrorMsg }) => {

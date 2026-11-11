@@ -149,6 +149,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.searchParams.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         {
           testType: 'non-number take',
@@ -262,6 +268,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.searchUserParams.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         {
           testType: 'non-number take',

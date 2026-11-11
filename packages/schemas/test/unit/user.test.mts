@@ -196,6 +196,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.signup.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         {
           testType: 'missing handle',
@@ -250,6 +256,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.updateAll.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         {
           testType: 'missing handle',

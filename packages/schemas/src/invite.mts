@@ -3,9 +3,12 @@ import * as errors from './errors.mjs';
 
 const invitedUserId = z.string(errors.requiredErrorMsg());
 
-const post = z.object({
-  invitedUserId,
-});
+const post = z.object(
+  {
+    invitedUserId,
+  },
+  errors.notObjectMsg(),
+);
 
 type PostData = z.infer<typeof post>;
 

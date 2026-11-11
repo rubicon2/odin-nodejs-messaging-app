@@ -53,12 +53,15 @@ const password = z
 const passwordConfirm = z.string(errors.requiredErrorMsg());
 
 const signup = z
-  .object({
-    handle,
-    displayName,
-    password,
-    passwordConfirm,
-  })
+  .object(
+    {
+      handle,
+      displayName,
+      password,
+      passwordConfirm,
+    },
+    errors.notObjectMsg(),
+  )
   .refine((data) => data.password === data.passwordConfirm, {
     error: 'Passwords do not match',
     path: ['passwordConfirm'],
@@ -77,6 +80,10 @@ const updatePartial = z
     password: password.optional(),
     passwordConfirm: passwordConfirm.optional(),
   })
+  /**
+   * Since all fields are optional, can use a default
+   * of empty object instead of throwing an error.
+   */
   .default({})
   // So if both passwords are undefined, no error as not trying to update.
   .refine((data) => data.password === data.passwordConfirm, {

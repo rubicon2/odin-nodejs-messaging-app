@@ -19,16 +19,22 @@ const title = z
     errors.lengthErrorMsg(titleLength.min, titleLength.max),
   );
 
-const post = z.object({
-  invitedUserIds,
-  title,
-});
+const post = z.object(
+  {
+    invitedUserIds,
+    title,
+  },
+  errors.notObjectMsg(),
+);
 
 type PostData = z.infer<typeof post>;
 
-const updateAll = z.object({
-  title,
-});
+const updateAll = z.object(
+  {
+    title,
+  },
+  errors.notObjectMsg(),
+);
 
 type UpdateAllData = z.infer<typeof updateAll>;
 
@@ -36,6 +42,12 @@ const updatePartial = z
   .object({
     title: title.optional(),
   })
+  /**
+   * Since all fields are optional, we can use an
+   * empty object by default, unlike other chains
+   * which will throw an error if the input is
+   * not an object.
+   */
   .default({});
 
 type UpdatePartialData = z.infer<typeof updatePartial>;

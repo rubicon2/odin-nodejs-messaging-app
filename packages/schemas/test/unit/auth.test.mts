@@ -19,6 +19,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.login.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         {
           testType: 'missing handle',

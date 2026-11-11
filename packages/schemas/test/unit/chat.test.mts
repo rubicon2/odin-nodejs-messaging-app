@@ -148,6 +148,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.post.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each(Object.values(chainValidationTestCaseData))(
         'returns an appropriate error when $testType',
         ({ badInput, expectedErrorMsg }) => {
@@ -174,6 +180,12 @@ describe('chains', () => {
     });
 
     describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.updateAll.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
       it.each([
         // Can only update title after POST, so only test those inputs.
         chainValidationTestCaseData.missingTitle,
