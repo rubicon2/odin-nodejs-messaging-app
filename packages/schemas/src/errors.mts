@@ -6,6 +6,11 @@ export const intErrorMsg = () => 'Should be a whole number';
 export const lengthErrorMsg = (min: number, max: number) =>
   `Should be between ${min} and ${max} characters long`;
 
+export const nonMatchingPasswordsErrorObj = (path = ['passwordConfirm']) => ({
+  error: 'Passwords do not match',
+  path,
+});
+
 export const notObjectMsg = () => 'Should be an object';
 
 export const notUuidMsg = () => 'Should be a uuid';

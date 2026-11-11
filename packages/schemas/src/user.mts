@@ -52,6 +52,11 @@ const password = z
  */
 const passwordConfirm = z.string(errors.requiredErrorMsg());
 
+export const doPasswordsMatch = (data: {
+  password?: string;
+  passwordConfirm?: string;
+}) => data?.password === data?.passwordConfirm;
+
 const signup = z
   .object(
     {
@@ -62,10 +67,7 @@ const signup = z
     },
     errors.notObjectMsg(),
   )
-  .refine((data) => data.password === data.passwordConfirm, {
-    error: 'Passwords do not match',
-    path: ['passwordConfirm'],
-  });
+  .refine(doPasswordsMatch, errors.nonMatchingPasswordsErrorObj());
 
 type SignupData = z.infer<typeof signup>;
 
@@ -86,10 +88,7 @@ const updatePartial = z
    */
   .default({})
   // So if both passwords are undefined, no error as not trying to update.
-  .refine((data) => data.password === data.passwordConfirm, {
-    error: 'Passwords do not match',
-    path: ['passwordConfirm'],
-  });
+  .refine(doPasswordsMatch, errors.nonMatchingPasswordsErrorObj());
 
 type UpdatePartialData = z.infer<typeof updatePartial>;
 
@@ -104,6 +103,10 @@ export const chains = {
   signup,
   updateAll,
   updatePartial,
+};
+
+export const refinements = {
+  doPasswordsMatch,
 };
 
 export type { SignupData, UpdateAllData, UpdatePartialData };

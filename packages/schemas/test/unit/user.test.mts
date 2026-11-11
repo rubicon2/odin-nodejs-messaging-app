@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chains, fields } from '../../src/user.mjs';
+import { chains, fields, refinements } from '../../src/user.mjs';
 
 const validPassword = '12345aA@';
 
@@ -174,6 +174,32 @@ describe('fields', () => {
           );
         },
       );
+    });
+  });
+});
+
+describe('refinements', () => {
+  describe('doPasswordsMatch', () => {
+    it('returns true if password and passwordConfirm inputs are the same', () => {
+      expect(
+        refinements.doPasswordsMatch({
+          password: 'abc',
+          passwordConfirm: 'abc',
+        }),
+      ).toStrictEqual(true);
+    });
+
+    it('returns true if password and passwordConfirm inputs are both undefined', () => {
+      expect(refinements.doPasswordsMatch({})).toStrictEqual(true);
+    });
+
+    it('returns false if password and passwordConfirm inputs are different', () => {
+      expect(
+        refinements.doPasswordsMatch({
+          password: 'abc',
+          passwordConfirm: 'ABC',
+        }),
+      ).toStrictEqual(false);
     });
   });
 });
