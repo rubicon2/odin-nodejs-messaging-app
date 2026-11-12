@@ -60,3 +60,10 @@ export async function postInvite(data: Prisma.InviteModel) {
   });
   return invite;
 }
+
+export async function postMessage(data: Prisma.MessageModel) {
+  const message = await db.message.create({
+    data,
+  });
+  return message;
+}
