@@ -217,6 +217,7 @@ describe('chains', () => {
       cursor: 'some-id-cursor',
       orderBy: ['id', 'handle', 'displayName', 'createdAt', 'updatedAt'],
       sortOrder: ['asc'],
+      q: 'whatever',
     };
 
     describe('success', () => {
