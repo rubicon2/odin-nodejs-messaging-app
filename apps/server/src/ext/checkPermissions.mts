@@ -106,3 +106,10 @@ export const canRespondToInvite: CheckPermissionsFunction = (req) => {
   const { user, resource } = getUserAndResource<InviteResource>(req);
   return resource.inviteeId === user.id;
 };
+
+export const canPostMessage: CheckPermissionsFunction = (req) => {
+  const { user, resource } = getUserAndResource<ChatResource>(req);
+  return resource.participants
+    .map((participant) => participant.id)
+    .includes(user.id);
+};

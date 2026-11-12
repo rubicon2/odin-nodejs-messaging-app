@@ -156,6 +156,60 @@ describe('canPostInvite', () => {
   });
 });
 
+describe('canPostMessage', () => {
+  describe('given a request containing a user and resource', () => {
+    it('returns true if user is participant in the chat', () => {
+      const req = createRequest({
+        user: {
+          id: '1',
+        },
+        resource: {
+          participants: [
+            {
+              id: '1',
+            },
+          ],
+        },
+      });
+
+      expect(checkPermissions.canPostMessage(req)).toStrictEqual(true);
+    });
+
+    it('returns false if user is not a participant in the chat', () => {
+      const req = createRequest({
+        user: {
+          id: '1',
+        },
+        resource: {
+          participants: [
+            {
+              id: '2',
+            },
+          ],
+        },
+      });
+
+      expect(checkPermissions.canPostMessage(req)).toStrictEqual(false);
+    });
+  });
+
+  it('given a request with no user, throws an error', () => {
+    const req = createRequest();
+    expect(() => checkPermissions.canPostMessage(req)).toThrow(
+      'req.user is undefined',
+    );
+  });
+
+  it('given a request with no resource, throws an error', () => {
+    const req = createRequest({
+      user: {},
+    });
+    expect(() => checkPermissions.canPostMessage(req)).toThrow(
+      'req.resource is undefined',
+    );
+  });
+});
+
 describe('canRespondToInvite', () => {
   describe('given a request containing a user and resource', () => {
     it('returns true if user is the invitee', () => {
