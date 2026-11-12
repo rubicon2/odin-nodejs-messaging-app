@@ -481,6 +481,52 @@ describe('/v1/chat/:chatId/message', () => {
       });
     });
   });
+
+  describe('GET', () => {
+    it('given no access token header, returns status code 401', async () => {
+      const response = await request(server).get(
+        `${baseUrl}/invalid-id/message`,
+      );
+
+      expect(response.status).toStrictEqual(401);
+    });
+
+    describe('given a valid access token header', () => {
+      it('allows the user to post a message to the chat if they are a participant', async () => {
+        const bearerToken = await createLoggedInUserAndGetBearerHeader(
+          dbChatParticipantData,
+        );
+
+        const chat = await dbHelpers.postChat(
+          dbData.chatData(dbChatParticipantData.id),
+        );
+        await dbHelpers.addUserToChat(dbChatParticipantData.id, chat.id);
+
+        const response = await request(server)
+          .get(`${baseUrl}/${chat.id}/message`)
+          .set('Authorization', bearerToken);
+
+        expect(response.status).toStrictEqual(200);
+      });
+
+      it("doesn't allow a user to get chat messages if they aren't a part of it", async () => {
+        // Just to make it clear what role this user data is playing.
+        const dbOtherUserData = dbData.dbUserData;
+
+        const bearerToken =
+          await createLoggedInUserAndGetBearerHeader(dbOtherUserData);
+
+        // Create a chat, but don't add the logged in user to the participants.
+        const chat = await dbHelpers.postChat(dbData.chatData());
+
+        const response = await request(server)
+          .get(`${baseUrl}/${chat.id}/message`)
+          .set('Authorization', bearerToken);
+
+        expect(response.status).toStrictEqual(403);
+      });
+    });
+  });
 });
 
 describe('/v1/user', () => {
