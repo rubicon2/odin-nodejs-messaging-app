@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chains, fields } from '../../src/message.mjs';
 
-/**
- * To create a string of a specific length.
- */
-function createRepeatingString(length: number): string {
-  const chars: string[] = [];
-  for (let i = 0; i < length; i++) {
-    chars.push('A');
-  }
-  return chars.join('');
-}
-
-const overlongMessage = createRepeatingString(1001);
+const overlongTextContent = 'A'.repeat(1001);
 
 const chainValidationTestCaseData = {
   missingTitle: {
@@ -27,7 +16,7 @@ const chainValidationTestCaseData = {
   },
   longTextContent: {
     testType: 'overlong textContent',
-    badInput: { textContent: overlongMessage },
+    badInput: { textContent: overlongTextContent },
     expectedErrorMsg: 'Should be between 1 and 1,000 characters long',
   },
 };
@@ -55,7 +44,7 @@ describe('fields', () => {
         },
         {
           testType: 'input is over 1,000 characters',
-          badInput: overlongMessage,
+          badInput: overlongTextContent,
           expectedMessage: 'Should be between 1 and 1,000 characters long',
         },
       ])(
