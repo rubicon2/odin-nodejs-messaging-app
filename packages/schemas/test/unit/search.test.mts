@@ -50,15 +50,11 @@ describe('chains', () => {
     const defaultOutput = {
       take: 10,
       skip: 0,
-      orderBy: ['id'],
-      sortOrder: ['asc'],
     };
 
     const goodInput = {
       take: '10',
       skip: '50',
-      orderBy: ['name', 'createdAt'],
-      sortOrder: ['asc', 'desc'],
       q: 'my query text',
     };
 
@@ -84,11 +80,6 @@ describe('chains', () => {
         it('has a skip of 0', () => {
           expect(output.skip).toStrictEqual(0);
         });
-
-        it('orders by ascending id', () => {
-          expect(output.orderBy).toStrictEqual(['id']);
-          expect(output.sortOrder).toStrictEqual(['asc']);
-        });
       });
 
       it('coerces a non-string q parameter into a string', () => {
@@ -104,30 +95,6 @@ describe('chains', () => {
         expect(output).toStrictEqual({
           ...defaultOutput,
           cursor: '97',
-        });
-      });
-
-      it('coerces a single orderBy parameter into an array', () => {
-        const output = chains.searchParams.parse({ orderBy: 'id' });
-        expect(output).toStrictEqual({
-          ...defaultOutput,
-          orderBy: ['id'],
-        });
-      });
-
-      it('coerces a single sortOrder parameter into an array', () => {
-        const output = chains.searchParams.parse({ sortOrder: 'desc' });
-        expect(output).toStrictEqual({
-          ...defaultOutput,
-          sortOrder: ['desc'],
-        });
-      });
-
-      it('coerces a non-string orderBy parameter into a string', () => {
-        const output = chains.searchParams.parse({ orderBy: 97 });
-        expect(output).toStrictEqual({
-          ...defaultOutput,
-          orderBy: ['97'],
         });
       });
 
@@ -185,11 +152,6 @@ describe('chains', () => {
           testType: 'negative skip',
           badInput: { skip: -1 },
           expectedErrorMsg: 'Should be a positive number',
-        },
-        {
-          testType: 'sortOrder that is not "asc" or "desc"',
-          badInput: { sortOrder: '3.14' },
-          expectedErrorMsg: 'Should be asc or desc',
         },
       ])(
         'returns an appropriate error when given $testType',

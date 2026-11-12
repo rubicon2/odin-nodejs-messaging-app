@@ -33,9 +33,6 @@ const searchParams = z.object(
     skip: numberFields.positiveInt.default(0),
     cursor: z.coerce.string().optional(),
     q: z.coerce.string().optional(),
-    // By default, sort by id so we have consistent ordering.
-    orderBy: arrayPreprocesses.ensureArray(z.coerce.string()).default(['id']),
-    sortOrder: arrayPreprocesses.ensureArray(sortOrder).default(['asc']),
   },
   notObjectMsg(),
 );
