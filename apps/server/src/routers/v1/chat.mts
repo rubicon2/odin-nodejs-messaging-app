@@ -6,6 +6,7 @@ import * as loaders from '../../middleware/loaders.mjs';
 import { canDo } from '../../middleware/permissions.mjs';
 import * as tokens from '../../middleware/tokens.mjs';
 import { invite } from './invite.mjs';
+import { message } from './message.mjs';
 
 const loadProtectedRouteMiddleware = [
   tokens.getAccessToken,
@@ -16,6 +17,7 @@ const loadProtectedRouteMiddleware = [
 
 export const chat = Router()
   .use('/:chatId/invite', loadProtectedRouteMiddleware, invite)
+  .use('/:chatId/message', loadProtectedRouteMiddleware, message)
   .post('/', loadProtectedRouteMiddleware, controller.post)
   .post(
     '/:chatId/leave',
