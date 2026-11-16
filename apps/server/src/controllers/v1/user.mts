@@ -165,12 +165,12 @@ export const getMany: RequestHandler = async (req, res, next) => {
       orderBy,
     });
 
-    const meta = createResponseBody.pagedResponseMeta(
+    const meta = createResponseBody.pagedResponseOffsetMeta(
       total,
       parsedData.take,
       parsedData.skip,
     );
-    return res.json(createResponseBody.successPaged(meta, users));
+    return res.json(createResponseBody.successPagedOffset(meta, users));
   } catch (error) {
     return next(error);
   }

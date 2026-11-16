@@ -1,6 +1,6 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
 import type { Prisma } from '@repo/db/prisma/client';
-import { pagedResponseMeta } from '@repo/response-json';
+import { pagedResponseOffsetMeta } from '@repo/response-json';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -352,7 +352,7 @@ describe(baseUrl, () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         data: {
-          meta: pagedResponseMeta(fakeUserCount, 10, 0),
+          meta: pagedResponseOffsetMeta(fakeUserCount, 10, 0),
           results: convertArrayDatesToStrings(firstTenResults),
         },
       });
@@ -388,7 +388,7 @@ describe(baseUrl, () => {
             status: 'success',
             data: {
               // Total is 1 since there should be only one user that matches q.
-              meta: pagedResponseMeta(1, 10, 0),
+              meta: pagedResponseOffsetMeta(1, 10, 0),
               results: convertArrayDatesToStrings([userToFindByHandle]),
             },
           });
@@ -422,7 +422,7 @@ describe(baseUrl, () => {
             status: 'success',
             data: {
               // Total is 1 since there should be only one user that matches q.
-              meta: pagedResponseMeta(1, 10, 0),
+              meta: pagedResponseOffsetMeta(1, 10, 0),
               results: convertArrayDatesToStrings([userToFindByHandle]),
             },
           });
@@ -660,7 +660,7 @@ describe(baseUrl, () => {
 
             expect(response.status).toStrictEqual(200);
             expect(response.body.data.meta).toStrictEqual(
-              pagedResponseMeta(users.length, defaultPageSize, skip),
+              pagedResponseOffsetMeta(users.length, defaultPageSize, skip),
             );
 
             skip += response.body.data.results.length;
@@ -728,7 +728,7 @@ describe(baseUrl, () => {
 
             expect(response.status).toStrictEqual(200);
             expect(response.body.data.meta).toStrictEqual(
-              pagedResponseMeta(users.length, take, 0),
+              pagedResponseOffsetMeta(users.length, take, 0),
             );
             expect(response.body.data.results.length).toStrictEqual(take);
           },

@@ -111,7 +111,7 @@ export const getMany: RequestHandler = async (req, res, next) => {
       orderBy,
     });
 
-    const pagedResponseMeta = createResponseBody.pagedResponseMeta(
+    const pagedResponseMeta = createResponseBody.pagedResponseOffsetMeta(
       total,
       parsedData.take,
       parsedData.skip,
@@ -119,7 +119,10 @@ export const getMany: RequestHandler = async (req, res, next) => {
 
     return res.json(
       // Reverse newest 10 messages so the latest is at the end of the array.
-      createResponseBody.successPaged(pagedResponseMeta, messages.reverse()),
+      createResponseBody.successPagedOffset(
+        pagedResponseMeta,
+        messages.reverse(),
+      ),
     );
   } catch (error) {
     return next(error);

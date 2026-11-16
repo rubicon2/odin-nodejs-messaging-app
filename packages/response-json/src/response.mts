@@ -3,6 +3,9 @@ import type { ValidationErrors } from '@repo/validation/zod';
 export interface PagedResponseMeta {
   total: number;
   pageSize: number;
+}
+
+export interface PagedResponseOffsetMeta extends PagedResponseMeta {
   totalPages: number;
   currentPage: number;
   currentOffset: number;
@@ -10,11 +13,11 @@ export interface PagedResponseMeta {
   atLastPage: boolean;
 }
 
-export function pagedResponseMeta(
+export function pagedResponseOffsetMeta(
   total: number,
   take: number,
   skip: number,
-): PagedResponseMeta {
+): PagedResponseOffsetMeta {
   const pageSize = take;
   const currentOffset = Math.min(skip, total);
   const totalPages = Math.max(Math.ceil(total / pageSize), 1);
@@ -30,6 +33,34 @@ export function pagedResponseMeta(
     currentOffset,
     atFirstPage: total === 0 || currentOffset === 0,
     atLastPage: currentPage === totalPages,
+  };
+}
+
+export interface PagedResponseCursorMeta extends PagedResponseMeta {
+  cursor: string | null;
+  previous: string | null;
+  next: string | null;
+}
+
+export function pagedResponseCursorMeta(
+  total: number,
+  take: number,
+  // For maximum flexibility, accept null or undefined.
+  cursor?: string | null,
+  previous?: string | null,
+  next?: string | null,
+): PagedResponseCursorMeta {
+  return {
+    total,
+    pageSize: take,
+    /**
+     * Make sure we use null on the returned object.
+     * If we use undefined, the property will be
+     * missing from the returned object.
+     */
+    cursor: cursor ?? null,
+    previous: previous ?? null,
+    next: next ?? null,
   };
 }
 
@@ -69,18 +100,40 @@ export function successSingle<T>(
   };
 }
 
-export interface SuccessResponseBodyPaged<T> extends SuccessResponseBody {
+export interface SuccessResponseBodyPagedCursor<T> extends SuccessResponseBody {
   data: {
-    meta: PagedResponseMeta;
+    meta: PagedResponseCursorMeta;
     results: T[];
   };
 }
 
-export function successPaged<T>(
-  meta: PagedResponseMeta,
+export function successPagedCursor<T>(
+  meta: PagedResponseCursorMeta,
   results: T[],
   message?: string,
-): SuccessResponseBodyPaged<T> {
+): SuccessResponseBodyPagedCursor<T> {
+  return {
+    status: 'success',
+    message,
+    data: {
+      meta,
+      results,
+    },
+  };
+}
+
+export interface SuccessResponseBodyPagedOffset<T> extends SuccessResponseBody {
+  data: {
+    meta: PagedResponseOffsetMeta;
+    results: T[];
+  };
+}
+
+export function successPagedOffset<T>(
+  meta: PagedResponseOffsetMeta,
+  results: T[],
+  message?: string,
+): SuccessResponseBodyPagedOffset<T> {
   return {
     status: 'success',
     message,

@@ -1,5 +1,5 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
-import { pagedResponseMeta } from '@repo/response-json';
+import { pagedResponseOffsetMeta } from '@repo/response-json';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -284,7 +284,7 @@ describe('/v1/chat/:chatId/message', () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         data: {
-          meta: pagedResponseMeta(fakeMessageCount, 10, 0),
+          meta: pagedResponseOffsetMeta(fakeMessageCount, 10, 0),
           results: convertArrayDatesToStrings(firstTenResults),
         },
       });
@@ -331,7 +331,7 @@ describe('/v1/chat/:chatId/message', () => {
             status: 'success',
             data: {
               // Total is 1 since there should be only one message that matches q.
-              meta: pagedResponseMeta(1, 10, 0),
+              meta: pagedResponseOffsetMeta(1, 10, 0),
               results: convertArrayDatesToStrings([messageToFind]),
             },
           });
@@ -375,7 +375,7 @@ describe('/v1/chat/:chatId/message', () => {
 
             expect(response.status).toStrictEqual(200);
             expect(response.body.data.meta).toStrictEqual(
-              pagedResponseMeta(messages.length, defaultPageSize, skip),
+              pagedResponseOffsetMeta(messages.length, defaultPageSize, skip),
             );
 
             skip += response.body.data.results.length;
@@ -485,7 +485,7 @@ describe('/v1/chat/:chatId/message', () => {
 
             expect(response.status).toStrictEqual(200);
             expect(response.body.data.meta).toStrictEqual(
-              pagedResponseMeta(messages.length, take, 0),
+              pagedResponseOffsetMeta(messages.length, take, 0),
             );
             expect(response.body.data.results.length).toStrictEqual(take);
           },
