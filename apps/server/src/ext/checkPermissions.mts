@@ -113,3 +113,10 @@ export const canPostMessage: CheckPermissionsFunction = (req) => {
     .map((participant) => participant.id)
     .includes(user.id);
 };
+
+export const canGetMessages: CheckPermissionsFunction = (req) => {
+  const { user, resource } = getUserAndResource<ChatResource>(req);
+  return resource.participants
+    .map((participant) => participant.id)
+    .includes(user.id);
+};
