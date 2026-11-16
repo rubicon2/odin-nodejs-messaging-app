@@ -529,7 +529,7 @@ describe('/v1/chat/:chatId/message', () => {
   });
 });
 
-describe('/v1/user', () => {
+describe('/v1/user/:userId', () => {
   const dbOtherUserData = dbData.dbUserData2;
   const baseUrl = '/v1/user';
 
