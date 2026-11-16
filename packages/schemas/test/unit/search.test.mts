@@ -2,22 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { chains, fields } from '../../src/search.mjs';
 
 describe('fields', () => {
-  describe('sortOrder', () => {
+  describe('cursor', () => {
     describe('success', () => {
-      it('accepts "asc"', () => {
-        expect(fields.sortOrder.parse('asc')).toStrictEqual('asc');
+      it('given a string, returns it', () => {
+        expect(fields.cursor.parse('str')).toStrictEqual('str');
       });
 
-      it('accepts "desc"', () => {
-        expect(fields.sortOrder.parse('desc')).toStrictEqual('desc');
+      it('given a non-string, coerces it into one', () => {
+        expect(fields.cursor.parse(97)).toStrictEqual('97');
       });
     });
+  });
 
-    describe('fail', () => {
-      it('rejects all other text', () => {
-        expect(() => fields.sortOrder.parse('whatever')).toThrow(
-          'Should be asc or desc',
-        );
+  describe('q', () => {
+    describe('success', () => {
+      it('given a string, returns it', () => {
+        expect(fields.q.parse('str')).toStrictEqual('str');
+      });
+
+      it('given a non-string, coerces it into one', () => {
+        expect(fields.q.parse(97)).toStrictEqual('97');
       });
     });
   });
@@ -38,6 +42,82 @@ describe('fields', () => {
       it('rejects all other text', () => {
         expect(() => fields.searchUserSortColumn.parse('whatever')).toThrow(
           'Can only order by: id, handle, displayName, createdAt, updatedAt',
+        );
+      });
+    });
+  });
+
+  describe('skip', () => {
+    describe('success', () => {
+      it('given a number greater than or equal to zero, returns it', () => {
+        expect(fields.skip.parse(0)).toStrictEqual(0);
+      });
+    });
+
+    describe('fail', () => {
+      it('given a non-number, throws an error', () => {
+        expect(() => fields.skip.parse('invalid input')).toThrow(
+          'Should be a number',
+        );
+      });
+
+      it('given a decimal number, throws an error', () => {
+        expect(() => fields.skip.parse(3.14)).toThrow(
+          'Should be a whole number',
+        );
+      });
+
+      it('given a negative number, throws an error', () => {
+        expect(() => fields.skip.parse(-1)).toThrow(
+          'Should be a positive number',
+        );
+      });
+    });
+  });
+
+  describe('sortOrder', () => {
+    describe('success', () => {
+      it('accepts "asc"', () => {
+        expect(fields.sortOrder.parse('asc')).toStrictEqual('asc');
+      });
+
+      it('accepts "desc"', () => {
+        expect(fields.sortOrder.parse('desc')).toStrictEqual('desc');
+      });
+    });
+
+    describe('fail', () => {
+      it('rejects all other text', () => {
+        expect(() => fields.sortOrder.parse('whatever')).toThrow(
+          'Should be asc or desc',
+        );
+      });
+    });
+  });
+
+  describe('take', () => {
+    describe('success', () => {
+      it('given a number greater than or equal to zero, returns it', () => {
+        expect(fields.take.parse(0)).toStrictEqual(0);
+      });
+    });
+
+    describe('fail', () => {
+      it('given a non-number, throws an error', () => {
+        expect(() => fields.take.parse('invalid input')).toThrow(
+          'Should be a number',
+        );
+      });
+
+      it('given a decimal number, throws an error', () => {
+        expect(() => fields.take.parse(3.14)).toThrow(
+          'Should be a whole number',
+        );
+      });
+
+      it('given a negative number, throws an error', () => {
+        expect(() => fields.take.parse(-1)).toThrow(
+          'Should be a positive number',
         );
       });
     });

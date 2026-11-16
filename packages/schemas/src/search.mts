@@ -17,6 +17,18 @@ import { preprocesses as arrayPreprocesses } from './array.mjs';
 import { notObjectMsg, sortOrderErrorMsg } from './errors.mjs';
 import { fields as numberFields } from './number.mjs';
 
+const cursor = z.coerce.string();
+
+type Cursor = z.infer<typeof cursor>;
+
+const q = z.coerce.string();
+
+type Q = z.infer<typeof q>;
+
+const skip = numberFields.positiveInt.default(0);
+
+type Skip = z.infer<typeof take>;
+
 const sortOrder = z.coerce
   .string()
   .refine((v) => v === 'asc' || v === 'desc', {
@@ -27,12 +39,16 @@ const sortOrder = z.coerce
 
 type SortOrder = z.infer<typeof sortOrder>;
 
+const take = numberFields.positiveInt.default(10);
+
+type Take = z.infer<typeof take>;
+
 const searchParams = z.object(
   {
-    take: numberFields.positiveInt.default(10),
-    skip: numberFields.positiveInt.default(0),
-    cursor: z.coerce.string().optional(),
-    q: z.coerce.string().optional(),
+    take,
+    skip,
+    cursor: cursor.optional(),
+    q: q.optional(),
   },
   notObjectMsg(),
 );
@@ -80,8 +96,12 @@ const searchUserParams = searchParams.extend({
 type SearchUserParams = z.infer<typeof searchUserParams>;
 
 export const fields = {
-  sortOrder,
+  cursor,
+  q,
   searchUserSortColumn,
+  skip,
+  sortOrder,
+  take,
 };
 
 export const chains = {
@@ -89,4 +109,13 @@ export const chains = {
   searchUserParams,
 };
 
-export type { SearchParams, SearchUserParams, SortOrder };
+export type {
+  Cursor,
+  Q,
+  SearchParams,
+  SearchUserParams,
+  SearchUserSortColumn,
+  Skip,
+  SortOrder,
+  Take,
+};
