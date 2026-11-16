@@ -4,13 +4,13 @@ import type {
   MessageWhereInput,
 } from '@repo/db/prisma/models';
 import * as createResponseBody from '@repo/response-json';
-import { chains as searchChains } from '@repo/schemas/search';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
 import { messageResourceArgs } from '../../db/messageResource.mjs';
 import type { UserResource } from '../../db/userResource.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
 import { chains } from '../../schemas/serverMessage.mjs';
+import { chains as searchChains } from '../../schemas/serverSearch.mjs';
 
 export const post: RequestHandler = async (req, res, next) => {
   try {
@@ -59,9 +59,9 @@ export const getMany: RequestHandler = async (req, res, next) => {
   try {
     const chatId = req.params.chatId as string;
 
-    const parseResult = await searchChains.searchParams.safeParseAsync(
-      req.query ?? {},
-    );
+    const parseResult = await searchChains
+      .searchMessageParams()
+      .safeParseAsync(req.query ?? {});
     if (!parseResult.success) {
       return sendFailValidationResponse(req, res, parseResult.error);
     }
