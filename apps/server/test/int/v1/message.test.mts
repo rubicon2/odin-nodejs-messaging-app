@@ -1,5 +1,4 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
-import { pagedResponseOffsetMeta } from '@repo/response-json';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -284,7 +283,13 @@ describe('/v1/chat/:chatId/message', () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         data: {
-          meta: pagedResponseOffsetMeta(fakeMessageCount, 10, 0),
+          meta: {
+            total: fakeMessageCount,
+            pageSize: 10,
+            cursor: null,
+            previous: null,
+            next: expect.any(String),
+          },
           results: convertArrayDatesToStrings(firstTenResults),
         },
       });
@@ -330,16 +335,22 @@ describe('/v1/chat/:chatId/message', () => {
           expect(response.body).toStrictEqual({
             status: 'success',
             data: {
-              // Total is 1 since there should be only one message that matches q.
-              meta: pagedResponseOffsetMeta(1, 10, 0),
+              meta: {
+                // Total is 1 since there should be only one message that matches q.
+                total: 1,
+                pageSize: 10,
+                cursor: null,
+                previous: null,
+                next: null,
+              },
               results: convertArrayDatesToStrings([messageToFind]),
             },
           });
         });
       });
 
-      describe('skip', () => {
-        it('given a number, can be used to page through results until the end', async () => {
+      describe('cursor', () => {
+        it('given a string, can be used to page through results until the end', async () => {
           const accessToken = await createLoggedInUserAndGetBearerHeader(
             dbChatParticipantData,
           );
@@ -360,7 +371,7 @@ describe('/v1/chat/:chatId/message', () => {
           // Just make sure we have enough to page through at least once.
           expect(expectedPageCount).toBeGreaterThan(1);
 
-          let skip = 0;
+          let cursor: string | undefined;
           let pageCount = 0;
 
           let response: Response;
@@ -370,22 +381,19 @@ describe('/v1/chat/:chatId/message', () => {
               .get(`${baseUrl}/${dbChatData.id}/message`)
               .set('Authorization', accessToken)
               .query({
-                skip,
+                cursor,
               });
 
             expect(response.status).toStrictEqual(200);
-            expect(response.body.data.meta).toStrictEqual(
-              pagedResponseOffsetMeta(messages.length, defaultPageSize, skip),
-            );
 
-            skip += response.body.data.results.length;
+            cursor = response.body.data.meta.next;
             pageCount++;
-          } while (!response.body.data.meta.atLastPage);
+          } while (response.body.data.meta.next !== null);
 
           expect(pageCount).toStrictEqual(expectedPageCount);
         });
 
-        it('given a non-number, responds with status code 400 and a message', async () => {
+        it('given an invalid message id, responds with status code 400 and a message', async () => {
           const accessToken = await createLoggedInUserAndGetBearerHeader(
             dbChatParticipantData,
           );
@@ -400,7 +408,7 @@ describe('/v1/chat/:chatId/message', () => {
             .get(`${baseUrl}/${dbChatData.id}/message`)
             .set('Authorization', accessToken)
             .query({
-              skip: 'invalid-value',
+              cursor: 'invalid-id',
             });
 
           expect(response.status).toStrictEqual(400);
@@ -409,40 +417,8 @@ describe('/v1/chat/:chatId/message', () => {
             data: {
               errors: [],
               properties: {
-                skip: {
-                  errors: ['Should be a number'],
-                },
-              },
-            },
-          });
-        });
-
-        it('given a negative number, responds with status code 400 and a message', async () => {
-          const accessToken = await createLoggedInUserAndGetBearerHeader(
-            dbChatParticipantData,
-          );
-
-          await dbHelpers.postChat(dbChatData);
-          await dbHelpers.addUserToChat(
-            dbChatParticipantData.id,
-            dbChatData.id,
-          );
-
-          const response = await request(server)
-            .get(`${baseUrl}/${dbChatData.id}/message`)
-            .set('Authorization', accessToken)
-            .query({
-              skip: -1,
-            });
-
-          expect(response.status).toStrictEqual(400);
-          expect(response.body).toStrictEqual({
-            status: 'fail-validation',
-            data: {
-              errors: [],
-              properties: {
-                skip: {
-                  errors: ['Should be a positive number'],
+                cursor: {
+                  errors: ['Message does not exist'],
                 },
               },
             },
@@ -469,7 +445,7 @@ describe('/v1/chat/:chatId/message', () => {
             // we will know for sure that the page size is limited by the parameter.
             expect(fakeMessageData.length).greaterThanOrEqual(50);
             // Post the fake messages and create one extra for a total of 51.
-            const messages = await db.message.createManyAndReturn({
+            await db.message.createManyAndReturn({
               data: [
                 ...fakeMessageData,
                 fakeData.createFakeMessageData(dbChatData.id),
@@ -484,9 +460,6 @@ describe('/v1/chat/:chatId/message', () => {
               });
 
             expect(response.status).toStrictEqual(200);
-            expect(response.body.data.meta).toStrictEqual(
-              pagedResponseOffsetMeta(messages.length, take, 0),
-            );
             expect(response.body.data.results.length).toStrictEqual(take);
           },
         );

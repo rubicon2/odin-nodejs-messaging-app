@@ -82,11 +82,16 @@ export const getMany: RequestHandler = async (req, res, next) => {
       };
     }
 
+    // On this route, order is fixed and cannot be changed by clients.
     const orderBy: MessageOrderByWithRelationInput[] = [
       {
         // So we get the newest ones first in the results. We will
         // reverse this later so the newest are at the end of the array.
         createdAt: 'desc',
+      },
+      {
+        // Tie-breaker to ensure stable sort.
+        id: 'asc',
       },
     ];
 
@@ -96,8 +101,15 @@ export const getMany: RequestHandler = async (req, res, next) => {
     const getManyArgs: MessageFindManyArgs = {
       cursor,
       orderBy,
-      skip: parsedData.skip,
-      take: parsedData.take,
+      /**
+       * Get an extra message so we can use its id as the next cursor. I think
+       * this is preferable to returning the id of the last message in the current
+       * set of results and then skipping over it upon the next query, since that
+       * could result in zero results if the cursor happens to be right at the end
+       * of all results. This way, if we return a null next cursor, it means that
+       * there are no more results to get.
+       */
+      take: parsedData.take + 1,
       where,
     };
 
@@ -111,17 +123,24 @@ export const getMany: RequestHandler = async (req, res, next) => {
       orderBy,
     });
 
-    const pagedResponseMeta = createResponseBody.pagedResponseOffsetMeta(
+    const results = messages.slice(0, parsedData.take);
+    // If take was 10 and there were only 10 results,
+    // this will be undefined, which is what we want.
+    const nextCursor = messages[parsedData.take];
+
+    const pagedResponseMeta = createResponseBody.pagedResponseCursorMeta(
       total,
       parsedData.take,
-      parsedData.skip,
+      parsedData.cursor,
+      null,
+      nextCursor?.id,
     );
 
     return res.json(
       // Reverse newest 10 messages so the latest is at the end of the array.
-      createResponseBody.successPagedOffset(
+      createResponseBody.successPagedCursor(
         pagedResponseMeta,
-        messages.reverse(),
+        results.reverse(),
       ),
     );
   } catch (error) {
