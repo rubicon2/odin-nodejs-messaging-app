@@ -1,10 +1,8 @@
 import * as createResponseBody from '@repo/response-json';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
-import {
-  type InviteResource,
-  inviteResourceArgs,
-} from '../../db/inviteResource.mjs';
+import type { InviteResource } from '../../db/inviteResource.mjs';
+import { inviteResourceArgs } from '../../db/inviteResource.mjs';
 
 export const accept: RequestHandler = async (req, res, next) => {
   try {
@@ -77,6 +75,55 @@ export const del: RequestHandler = async (req, res, next) => {
         'Invite successfully deleted',
       ),
     );
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getMany: RequestHandler = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) throw new Error('No user in req.user');
+
+    const invites = await db.invite.findMany({
+      ...inviteResourceArgs,
+      where: {
+        OR: [
+          {
+            invitee: {
+              id: user.id,
+            },
+          },
+          {
+            createdBy: {
+              id: user.id,
+            },
+          },
+        ],
+      },
+      orderBy: [
+        {
+          createdAt: 'desc',
+        },
+        {
+          // Tie-breaker to ensure consistent ordering,
+          // since many chats can have the same title.
+          id: 'asc',
+        },
+      ],
+    });
+
+    // We want to return all invites at once, so instead of
+    // using total and pageSize, just use invites.length.
+    const meta = createResponseBody.pagedResponseCursorMeta(
+      invites.length,
+      invites.length,
+      null,
+      null,
+      null,
+    );
+
+    return res.send(createResponseBody.successPagedCursor(meta, invites));
   } catch (error) {
     return next(error);
   }

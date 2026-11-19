@@ -17,6 +17,7 @@ const loadProtectedRouteMiddleware = [
 ];
 
 export const invite = Router()
+  .get('/', loadProtectedRouteMiddleware, controller.getMany)
   .post(
     '/:inviteId/accept',
     loadProtectedRouteMiddleware,

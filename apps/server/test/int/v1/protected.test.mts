@@ -194,6 +194,30 @@ describe('/v1/chat/:chatId/invite', () => {
   });
 });
 
+describe('/v1/invite', () => {
+  const baseUrl = '/v1/invite';
+
+  describe('GET', () => {
+    it('given no access token header, returns status code 401', async () => {
+      const response = await request(server).get(baseUrl);
+
+      expect(response.status).toStrictEqual(401);
+    });
+
+    it('given a valid access token header, allows access', async () => {
+      const bearerToken = await createLoggedInUserAndGetBearerHeader(
+        dbData.dbUserData,
+      );
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', bearerToken);
+
+      expect(response.status).toStrictEqual(200);
+    });
+  });
+});
+
 describe('/v1/invite/:inviteId', () => {
   const dbInvitedUserData = dbData.dbUserData2;
   const baseUrl = '/v1/invite';

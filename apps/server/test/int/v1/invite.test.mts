@@ -14,6 +14,186 @@ const dbChatData = dbData.chatData(dbChatParticipantUserData.id);
 
 beforeEach(dbHelpers.clearDb);
 
+describe('/v1/invite', () => {
+  const baseUrl = '/v1/invite';
+
+  describe('GET', () => {
+    const dbChatParticipantUserData = dbData.dbUserData;
+    const dbInvitedUserData = dbData.dbUserData2;
+    const dbChatData = dbData.chatData(dbChatParticipantUserData.id);
+
+    it('returns status code 200', async () => {
+      const accessToken = await createLoggedInUserAndGetBearerHeader(
+        dbChatParticipantUserData,
+      );
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken);
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 0,
+            pageSize: 0,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          results: [],
+        },
+      });
+    });
+
+    it('returns invites created by the logged in user', async () => {
+      const accessToken = await createLoggedInUserAndGetBearerHeader(
+        dbChatParticipantUserData,
+      );
+
+      // Post a user and chat so an invite can be created.
+      await dbHelpers.postUser(dbInvitedUserData);
+      await dbHelpers.postChat(dbChatData);
+      await dbHelpers.addUserToChat(
+        dbChatParticipantUserData.id,
+        dbChatData.id,
+      );
+      const invite = await dbHelpers.postInvite(
+        dbData.inviteData(
+          dbChatParticipantUserData.id,
+          dbInvitedUserData.id,
+          dbChatData.id,
+        ),
+      );
+
+      // Get chat with resource args so it is easier to compare.
+      const inviteResource = await db.invite.findUnique({
+        ...inviteResourceArgs,
+        where: {
+          id: invite.id,
+        },
+      });
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken)
+        .send();
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 1,
+            pageSize: 1,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          // biome-ignore lint: We know that inviteResource is not null.
+          results: [convertObjectDatesToStrings(inviteResource!)],
+        },
+      });
+    });
+
+    it('returns invites sent to the logged in user', async () => {
+      const accessToken =
+        await createLoggedInUserAndGetBearerHeader(dbInvitedUserData);
+
+      // Post a user and chat so an invite can be created.
+      await dbHelpers.postUser(dbChatParticipantUserData);
+      await dbHelpers.postChat(dbChatData);
+      await dbHelpers.addUserToChat(
+        dbChatParticipantUserData.id,
+        dbChatData.id,
+      );
+      const invite = await dbHelpers.postInvite(
+        dbData.inviteData(
+          dbChatParticipantUserData.id,
+          dbInvitedUserData.id,
+          dbChatData.id,
+        ),
+      );
+
+      // Get chat with resource args so it is easier to compare.
+      const inviteResource = await db.invite.findUnique({
+        ...inviteResourceArgs,
+        where: {
+          id: invite.id,
+        },
+      });
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken)
+        .send();
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 1,
+            pageSize: 1,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          // biome-ignore lint: We know that inviteResource is not null.
+          results: [convertObjectDatesToStrings(inviteResource!)],
+        },
+      });
+    });
+
+    it('does not return invites unrelated to the user', async () => {
+      const dbUninvitedUserData = {
+        ...dbData.dbUserData,
+        id: 'third-user-id',
+        handle: 'uninvited_user',
+      };
+
+      const accessToken =
+        await createLoggedInUserAndGetBearerHeader(dbUninvitedUserData);
+
+      // Post another couple users, a chat an invite from one to the other.
+      await dbHelpers.postUser(dbChatParticipantUserData);
+      await dbHelpers.postUser(dbInvitedUserData);
+      await dbHelpers.postChat(dbChatData);
+      await dbHelpers.addUserToChat(
+        dbChatParticipantUserData.id,
+        dbChatData.id,
+      );
+      await dbHelpers.postInvite(
+        dbData.inviteData(
+          dbChatParticipantUserData.id,
+          dbInvitedUserData.id,
+          dbChatData.id,
+        ),
+      );
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken);
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 0,
+            pageSize: 0,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          results: [],
+        },
+      });
+    });
+  });
+});
+
 describe('/v1/invite/:inviteId', () => {
   const baseUrl = '/v1/invite';
 
