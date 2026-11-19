@@ -29,6 +29,9 @@ importers:
       '@repo/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
+      '@repo/server-resources':
+        specifier: workspace:*
+        version: link:../../packages/server-resources
       '@repo/validation':
         specifier: workspace:*
         version: link:../../packages/validation

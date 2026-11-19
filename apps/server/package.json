@@ -40,6 +40,7 @@
     "@repo/db": "workspace:*",
     "@repo/response-json": "workspace:*",
     "@repo/schemas": "workspace:*",
+    "@repo/server-resources": "workspace:*",
     "@repo/validation": "workspace:*",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
