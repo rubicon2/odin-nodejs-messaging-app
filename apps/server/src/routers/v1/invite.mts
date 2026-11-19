@@ -2,33 +2,38 @@ import { Router } from 'express';
 import * as controller from '../../controllers/v1/invite.mjs';
 import {
   canDeleteInvite,
-  canPostInvite,
   canRespondToInvite,
 } from '../../ext/checkPermissions.mjs';
+import { isAuthenticated } from '../../middleware/auth.mjs';
 import * as loaders from '../../middleware/loaders.mjs';
 import { canDo } from '../../middleware/permissions.mjs';
+import * as tokens from '../../middleware/tokens.mjs';
 
-export const invite = Router({ mergeParams: true })
-  .post(
-    '/',
-    loaders.loadResource('chatId', loaders.loadChatResource),
-    canDo(canPostInvite),
-    controller.post,
-  )
+const loadProtectedRouteMiddleware = [
+  tokens.getAccessToken,
+  tokens.verifyToken,
+  isAuthenticated,
+  loaders.loadUser,
+];
+
+export const invite = Router()
   .post(
     '/:inviteId/accept',
+    loadProtectedRouteMiddleware,
     loaders.loadResource('inviteId', loaders.loadInviteResource),
     canDo(canRespondToInvite),
     controller.accept,
   )
   .post(
     '/:inviteId/reject',
+    loadProtectedRouteMiddleware,
     loaders.loadResource('inviteId', loaders.loadInviteResource),
     canDo(canRespondToInvite),
     controller.reject,
   )
   .delete(
     '/:inviteId',
+    loadProtectedRouteMiddleware,
     loaders.loadResource('inviteId', loaders.loadInviteResource),
     canDo(canDeleteInvite),
     controller.del,

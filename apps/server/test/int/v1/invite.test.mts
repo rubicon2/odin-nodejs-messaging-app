@@ -8,201 +8,14 @@ import { createLoggedInUserAndGetBearerHeader } from '../../helpers/auth.mjs';
 import * as dbHelpers from '../../helpers/db.mjs';
 import * as dbData from '../../helpers/dbData.mjs';
 
-interface ValidationTestCaseData {
-  testType: string;
-  badData: Record<string, unknown>;
-  expectedBodyData: {
-    errors: string[];
-    properties: Record<
-      string,
-      { errors: string[]; items?: { errors: string[] }[] }
-    >;
-  };
-  setupFn?: () => void;
-}
-
-const validationTestCaseData: Record<string, ValidationTestCaseData> = {
-  invitedUserIdMissing: {
-    testType: 'missing invitedUserId',
-    badData: { invitedUserId: undefined },
-    expectedBodyData: {
-      errors: [],
-      properties: {
-        invitedUserId: {
-          errors: ['Required field'],
-        },
-      },
-    },
-  },
-};
-
 const dbChatParticipantUserData = dbData.dbUserData;
 const dbInvitedUserData = dbData.dbUserData2;
 const dbChatData = dbData.chatData(dbChatParticipantUserData.id);
 
 beforeEach(dbHelpers.clearDb);
 
-describe('/v1/chat/:chatId/invite', () => {
-  const baseUrl = `/v1/chat/${dbChatData.id}/invite`;
-
-  describe('POST', () => {
-    describe('given the correct data', () => {
-      it('returns status code 200', async () => {
-        const accessToken = await createLoggedInUserAndGetBearerHeader(
-          dbChatParticipantUserData,
-        );
-
-        await dbHelpers.postChat(dbChatData);
-        await dbHelpers.addUserToChat(
-          dbChatParticipantUserData.id,
-          dbChatData.id,
-        );
-        await dbHelpers.postUser(dbInvitedUserData);
-
-        const response = await request(server)
-          .post(baseUrl)
-          .set('Authorization', accessToken)
-          .send({
-            invitedUserId: dbInvitedUserData.id,
-          });
-
-        expect(response.status).toStrictEqual(200);
-      });
-
-      it('posts a new invite to the database and returns it', async () => {
-        const accessToken = await createLoggedInUserAndGetBearerHeader(
-          dbChatParticipantUserData,
-        );
-
-        await dbHelpers.postChat(dbChatData);
-        await dbHelpers.addUserToChat(
-          dbChatParticipantUserData.id,
-          dbChatData.id,
-        );
-        await dbHelpers.postUser(dbInvitedUserData);
-
-        const response = await request(server)
-          .post(baseUrl)
-          .set('Authorization', accessToken)
-          .send({
-            invitedUserId: dbInvitedUserData.id,
-          });
-
-        expect(response.body).toStrictEqual({
-          status: 'success',
-          message: 'Invite successfully created',
-          data: {
-            item: {
-              chat: {
-                id: dbChatData.id,
-                participants: [
-                  {
-                    displayName: dbChatParticipantUserData.displayName,
-                    handle: dbChatParticipantUserData.handle,
-                    id: dbChatParticipantUserData.id,
-                  },
-                ],
-                title: dbChatData.title,
-              },
-              chatId: dbChatData.id,
-              createdAt: expect.any(String),
-              createdBy: {
-                displayName: dbChatParticipantUserData.displayName,
-                handle: dbChatParticipantUserData.handle,
-                id: dbChatParticipantUserData.id,
-              },
-              createdById: dbData.dbUserData.id,
-              id: expect.any(String),
-              invitee: {
-                displayName: dbInvitedUserData.displayName,
-                handle: dbInvitedUserData.handle,
-                id: dbInvitedUserData.id,
-              },
-              inviteeId: dbInvitedUserData.id,
-            },
-          },
-        });
-
-        const dbInvite = await db.invite.findUnique({
-          where: {
-            id: response.body.data.item.id,
-          },
-        });
-
-        expect(dbInvite).not.toBeNull();
-      });
-    });
-
-    describe('given incorrect data', () => {
-      it.each(Object.values(validationTestCaseData))(
-        'when $testType, returns status code 400 and an error message',
-        async ({ badData, expectedBodyData }) => {
-          const accessToken = await createLoggedInUserAndGetBearerHeader(
-            dbChatParticipantUserData,
-          );
-
-          await dbHelpers.postChat(dbChatData);
-          await dbHelpers.addUserToChat(
-            dbChatParticipantUserData.id,
-            dbChatData.id,
-          );
-          await dbHelpers.postUser(dbInvitedUserData);
-
-          const goodData = {
-            invitedUserId: dbInvitedUserData.id,
-          };
-
-          const response = await request(server)
-            .post(baseUrl)
-            .set('Authorization', accessToken)
-            .send({
-              ...goodData,
-              ...badData,
-            });
-
-          expect(response.status).toStrictEqual(400);
-          expect(response.body).toStrictEqual({
-            status: 'fail-validation',
-            data: expectedBodyData,
-          });
-        },
-      );
-
-      it('when attempting to create an invite to a chat which the invitee has already been invited to, responds with status code 400 and a message', async () => {
-        const accessToken = await createLoggedInUserAndGetBearerHeader(
-          dbChatParticipantUserData,
-        );
-
-        await dbHelpers.postChat(dbChatData);
-        await dbHelpers.addUserToChat(
-          dbChatParticipantUserData.id,
-          dbChatData.id,
-        );
-        await dbHelpers.postUser(dbInvitedUserData);
-        // Create an invite so when we try to create another, it will fail.
-        await dbHelpers.postInvite(
-          dbData.inviteData(
-            dbChatParticipantUserData.id,
-            dbInvitedUserData.id,
-            dbChatData.id,
-          ),
-        );
-
-        const response = await request(server)
-          .post(baseUrl)
-          .set('Authorization', accessToken)
-          .send({
-            invitedUserId: dbInvitedUserData.id,
-          });
-
-        expect(response.status).toStrictEqual(400);
-        expect(response.body).toStrictEqual({
-          status: 'fail',
-          message: 'User has already been invited to this chat',
-        });
-      });
-    });
-  });
+describe('/v1/invite/:inviteId', () => {
+  const baseUrl = '/v1/invite';
 
   describe('DELETE', () => {
     it('given an invalid inviteId param, returns status code 404 and a message', async () => {
@@ -276,8 +89,8 @@ describe('/v1/chat/:chatId/invite', () => {
   });
 });
 
-describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
-  const baseUrl = `/v1/chat/${dbChatData.id}/invite`;
+describe('/v1/invite/:inviteId/accept', () => {
+  const baseUrl = '/v1/invite';
 
   describe('POST', () => {
     it("given the invitee's access token, responds with status code 200 and a message", async () => {
@@ -390,8 +203,8 @@ describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
   });
 });
 
-describe('/v1/chat/:chatId/invite/:inviteId/reject', () => {
-  const baseUrl = `/v1/chat/${dbChatData.id}/invite`;
+describe('/v1/invite/:inviteId/reject', () => {
+  const baseUrl = '/v1/invite';
 
   describe('POST', () => {
     it("given the invitee's access token, responds with status code 200 and a message", async () => {

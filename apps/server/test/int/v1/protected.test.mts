@@ -194,15 +194,13 @@ describe('/v1/chat/:chatId/invite', () => {
   });
 });
 
-describe('/v1/chat/:chatId/invite/:inviteId', () => {
+describe('/v1/invite/:inviteId', () => {
   const dbInvitedUserData = dbData.dbUserData2;
-  const baseUrl = '/v1/chat';
+  const baseUrl = '/v1/invite';
 
   describe('DELETE', () => {
     it('given no access token header, returns status code 401', async () => {
-      const response = await request(server).delete(
-        `${baseUrl}/chat-id/invite/invite-id`,
-      );
+      const response = await request(server).delete(`${baseUrl}/invite-id`);
 
       expect(response.status).toStrictEqual(401);
     });
@@ -229,7 +227,7 @@ describe('/v1/chat/:chatId/invite/:inviteId', () => {
 
         // The currently logged in user tries to delete the invite and is successful.
         const response = await request(server)
-          .delete(`${baseUrl}/${invite.chatId}/invite/${invite.id}`)
+          .delete(`${baseUrl}/${invite.id}`)
           .set('Authorization', bearerToken);
 
         expect(response.status).toStrictEqual(200);
@@ -254,7 +252,7 @@ describe('/v1/chat/:chatId/invite/:inviteId', () => {
 
         // The current user tries to delete the invite, but they should not be allowed.
         const response = await request(server)
-          .delete(`${baseUrl}/${chat.id}/invite/${invite.id}`)
+          .delete(`${baseUrl}/${invite.id}`)
           .set('Authorization', bearerToken);
 
         expect(response.status).toStrictEqual(403);
@@ -263,16 +261,16 @@ describe('/v1/chat/:chatId/invite/:inviteId', () => {
   });
 });
 
-describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
+describe('/v1/invite/:inviteId/accept', () => {
   // Aliases for same data to make roles clearer in tests.
   const dbChatParticipantData = dbData.dbUserData;
   const dbInvitedUserData = dbData.dbUserData2;
-  const baseUrl = '/v1/chat';
+  const baseUrl = '/v1/invite';
 
   describe('POST', () => {
     it('given no access token header, returns status code 401', async () => {
       const response = await request(server).post(
-        `${baseUrl}/chat-id/invite/invite-id/accept`,
+        `${baseUrl}/invite-id/accept`,
       );
 
       expect(response.status).toStrictEqual(401);
@@ -299,7 +297,7 @@ describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
         );
 
         const response = await request(server)
-          .post(`${baseUrl}/${chat.id}/invite/${invite.id}/accept`)
+          .post(`${baseUrl}/${invite.id}/accept`)
           .set('Authorization', bearerToken);
 
         // No body fields are required, so returns 200.
@@ -326,7 +324,7 @@ describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
         );
 
         const response = await request(server)
-          .post(`${baseUrl}/${chat.id}/invite/${invite.id}/accept`)
+          .post(`${baseUrl}/${invite.id}/accept`)
           .set('Authorization', bearerToken);
 
         expect(response.status).toStrictEqual(403);
@@ -335,16 +333,16 @@ describe('/v1/chat/:chatId/invite/:inviteId/accept', () => {
   });
 });
 
-describe('/v1/chat/:chatId/invite/:inviteId/reject', () => {
+describe('/v1/invite/:inviteId/reject', () => {
   // Aliases for same data to make roles clearer in tests.
   const dbChatParticipantData = dbData.dbUserData;
   const dbInvitedUserData = dbData.dbUserData2;
-  const baseUrl = '/v1/chat';
+  const baseUrl = '/v1/invite';
 
   describe('POST', () => {
     it('given no access token header, returns status code 401', async () => {
       const response = await request(server).post(
-        `${baseUrl}/chat-id/invite/invite-id/reject`,
+        `${baseUrl}/invite-id/reject`,
       );
 
       expect(response.status).toStrictEqual(401);
@@ -371,7 +369,7 @@ describe('/v1/chat/:chatId/invite/:inviteId/reject', () => {
         );
 
         const response = await request(server)
-          .post(`${baseUrl}/${chat.id}/invite/${invite.id}/reject`)
+          .post(`${baseUrl}/${invite.id}/reject`)
           .set('Authorization', bearerToken);
 
         // No body fields are required, so returns 200.
@@ -398,7 +396,7 @@ describe('/v1/chat/:chatId/invite/:inviteId/reject', () => {
         );
 
         const response = await request(server)
-          .post(`${baseUrl}/${chat.id}/invite/${invite.id}/reject`)
+          .post(`${baseUrl}/${invite.id}/reject`)
           .set('Authorization', bearerToken);
 
         expect(response.status).toStrictEqual(403);

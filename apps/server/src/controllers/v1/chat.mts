@@ -3,16 +3,18 @@ import type { RequestHandler } from 'express';
 import type { ChatResource } from '../../db/chatResource.mjs';
 import { chatResourceArgs } from '../../db/chatResource.mjs';
 import { client as db } from '../../db/client.mjs';
+import { inviteResourceArgs } from '../../db/inviteResource.mjs';
 import type { UserResource } from '../../db/userResource.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
-import { chains } from '../../schemas/serverChat.mjs';
+import { chains as chatChains } from '../../schemas/serverChat.mjs';
+import { chains as inviteChains } from '../../schemas/serverInvite.mjs';
 
 export const post: RequestHandler = async (req, res, next) => {
   try {
     const user = req.user as UserResource;
     if (!user) throw new Error('No user in req.user');
 
-    const parseResult = await chains.post().safeParseAsync(req.body);
+    const parseResult = await chatChains.post().safeParseAsync(req.body);
     if (!parseResult.success) {
       return sendFailValidationResponse(req, res, parseResult.error);
     }
@@ -81,7 +83,9 @@ export const patch: RequestHandler = async (req, res, next) => {
   try {
     const chatResource = req.resource as ChatResource;
 
-    const parseResult = await chains.updatePartial().safeParseAsync(req.body);
+    const parseResult = await chatChains
+      .updatePartial()
+      .safeParseAsync(req.body);
 
     if (!parseResult.success) {
       return sendFailValidationResponse(req, res, parseResult.error);
@@ -138,6 +142,72 @@ export const del: RequestHandler = async (req, res, next) => {
       createResponseBody.successSingle(
         chatResource,
         'Chat successfully deleted',
+      ),
+    );
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const invite: RequestHandler = async (req, res, next) => {
+  try {
+    const user = req.user as UserResource;
+    if (!user) throw new Error('No user in req.user');
+
+    const chatId = req.params.chatId as string;
+
+    const parseResult = await inviteChains.post().safeParseAsync(req.body);
+    if (!parseResult.success) {
+      return sendFailValidationResponse(req, res, parseResult.error);
+    }
+
+    const { invitedUserId } = parseResult.data;
+    const createdByUserId = user.id;
+
+    // Check invite doesn't already exist for this chat/invitee.
+    const existingInvite = await db.invite.findUnique({
+      where: {
+        chatId_inviteeId: {
+          chatId,
+          inviteeId: invitedUserId,
+        },
+      },
+    });
+
+    if (existingInvite) {
+      return res
+        .status(400)
+        .json(
+          createResponseBody.fail('User has already been invited to this chat'),
+        );
+    }
+
+    // Otherwise, we are ok to create a new invite.
+    const inviteResource = await db.invite.create({
+      ...inviteResourceArgs,
+      data: {
+        chat: {
+          connect: {
+            id: chatId,
+          },
+        },
+        createdBy: {
+          connect: {
+            id: createdByUserId,
+          },
+        },
+        invitee: {
+          connect: {
+            id: invitedUserId,
+          },
+        },
+      },
+    });
+
+    return res.json(
+      createResponseBody.successSingle(
+        inviteResource,
+        'Invite successfully created',
       ),
     );
   } catch (error) {

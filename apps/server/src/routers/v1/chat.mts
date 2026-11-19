@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import * as controller from '../../controllers/v1/chat.mjs';
-import { canDeleteChat, canUpdateChat } from '../../ext/checkPermissions.mjs';
+import {
+  canDeleteChat,
+  canPostInvite,
+  canUpdateChat,
+} from '../../ext/checkPermissions.mjs';
 import { isAuthenticated } from '../../middleware/auth.mjs';
 import * as loaders from '../../middleware/loaders.mjs';
 import { canDo } from '../../middleware/permissions.mjs';
 import * as tokens from '../../middleware/tokens.mjs';
-import { invite } from './invite.mjs';
 import { message } from './message.mjs';
 
 const loadProtectedRouteMiddleware = [
@@ -16,10 +19,16 @@ const loadProtectedRouteMiddleware = [
 ];
 
 export const chat = Router()
-  .use('/:chatId/invite', loadProtectedRouteMiddleware, invite)
   .use('/:chatId/message', loadProtectedRouteMiddleware, message)
   .post('/', loadProtectedRouteMiddleware, controller.post)
   .get('/', loadProtectedRouteMiddleware, controller.getMany)
+  .post(
+    '/:chatId/invite',
+    loadProtectedRouteMiddleware,
+    loaders.loadResource('chatId', loaders.loadChatResource),
+    canDo(canPostInvite),
+    controller.invite,
+  )
   .post(
     '/:chatId/leave',
     loadProtectedRouteMiddleware,
