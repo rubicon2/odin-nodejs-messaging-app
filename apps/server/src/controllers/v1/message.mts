@@ -4,10 +4,10 @@ import type {
   MessageWhereInput,
 } from '@repo/db/prisma/models';
 import * as createResponseBody from '@repo/response-json';
+import { messageResourceArgs } from '@repo/server-resources/message';
+import type { UserResource } from '@repo/server-resources/user';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
-import { messageResourceArgs } from '../../db/messageResource.mjs';
-import type { UserResource } from '../../db/userResource.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
 import { chains } from '../../schemas/serverMessage.mjs';
 import { chains as searchChains } from '../../schemas/serverSearch.mjs';

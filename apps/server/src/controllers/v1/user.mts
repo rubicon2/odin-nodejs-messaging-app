@@ -3,10 +3,10 @@ import type {
   UserWhereInput,
 } from '@repo/db/prisma/models';
 import * as createResponseBody from '@repo/response-json';
+import type { UserResource } from '@repo/server-resources/user';
+import { userResourceOmit } from '@repo/server-resources/user';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
-import type { UserResource } from '../../db/userResource.mjs';
-import { userResourceOmit } from '../../db/userResource.mjs';
 import { hash } from '../../ext/password.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
 import { chains as searchChains } from '../../schemas/serverSearch.mjs';

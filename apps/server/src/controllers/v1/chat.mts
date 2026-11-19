@@ -1,10 +1,10 @@
 import * as createResponseBody from '@repo/response-json';
+import type { ChatResource } from '@repo/server-resources/chat';
+import { chatResourceArgs } from '@repo/server-resources/chat';
+import { inviteResourceArgs } from '@repo/server-resources/invite';
+import type { UserResource } from '@repo/server-resources/user';
 import type { RequestHandler } from 'express';
-import type { ChatResource } from '../../db/chatResource.mjs';
-import { chatResourceArgs } from '../../db/chatResource.mjs';
 import { client as db } from '../../db/client.mjs';
-import { inviteResourceArgs } from '../../db/inviteResource.mjs';
-import type { UserResource } from '../../db/userResource.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
 import { chains as chatChains } from '../../schemas/serverChat.mjs';
 import { chains as inviteChains } from '../../schemas/serverInvite.mjs';

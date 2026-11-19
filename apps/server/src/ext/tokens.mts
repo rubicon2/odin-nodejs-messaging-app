@@ -1,6 +1,6 @@
 import type { TokenType } from '@repo/db/prisma/client';
+import type { UserResource } from '@repo/server-resources/user';
 import jwt from 'jsonwebtoken';
-import type { UserResource } from '../db/userResource.mjs';
 import { env } from '../schemas/env.mjs';
 
 /**

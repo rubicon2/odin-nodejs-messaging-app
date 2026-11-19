@@ -1,8 +1,8 @@
 import * as createResponseBody from '@repo/response-json';
+import type { InviteResource } from '@repo/server-resources/invite';
+import { inviteResourceArgs } from '@repo/server-resources/invite';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
-import type { InviteResource } from '../../db/inviteResource.mjs';
-import { inviteResourceArgs } from '../../db/inviteResource.mjs';
 
 export const accept: RequestHandler = async (req, res, next) => {
   try {

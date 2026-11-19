@@ -1,10 +1,10 @@
 import * as createResponseBody from '@repo/response-json';
+import { chatResourceArgs } from '@repo/server-resources/chat';
+import { inviteResourceArgs } from '@repo/server-resources/invite';
+import type { UserResource } from '@repo/server-resources/user';
+import { userResourceOmit } from '@repo/server-resources/user';
 import type { RequestHandler } from 'express';
-import { chatResourceArgs } from '../db/chatResource.mjs';
 import { client as db } from '../db/client.mjs';
-import { inviteResourceArgs } from '../db/inviteResource.mjs';
-import type { UserResource } from '../db/userResource.mjs';
-import { userResourceOmit } from '../db/userResource.mjs';
 
 declare global {
   namespace Express {

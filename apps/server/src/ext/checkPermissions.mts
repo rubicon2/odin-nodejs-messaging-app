@@ -1,7 +1,7 @@
+import type { ChatResource } from '@repo/server-resources/chat';
+import type { InviteResource } from '@repo/server-resources/invite';
+import type { UserResource } from '@repo/server-resources/user';
 import type { Request } from 'express';
-import type { ChatResource } from '../db/chatResource.mjs';
-import type { InviteResource } from '../db/inviteResource.mjs';
-import type { UserResource } from '../db/userResource.mjs';
 import type { CheckPermissionsFunction } from '../middleware/permissions.mjs';
 
 /**
