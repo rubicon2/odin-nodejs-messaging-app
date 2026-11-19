@@ -26,6 +26,11 @@ const searchMessageParams = () =>
     cursor: messageCursor,
   });
 
+const searchUserParams = () =>
+  searchChains.searchUserParams.extend({
+    cursor: userCursor,
+  });
+
 export const fields = {
   messageCursor,
   userCursor,
@@ -33,4 +38,5 @@ export const fields = {
 
 export const chains = {
   searchMessageParams,
+  searchUserParams,
 };

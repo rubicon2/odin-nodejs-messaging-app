@@ -140,4 +140,71 @@ describe('chains', () => {
       });
     });
   });
+
+  describe('searchUserParams', () => {
+    const defaults = {
+      take: 10,
+      orderBy: ['handle'],
+      sortOrder: ['asc']
+    };
+
+    it('is a function', () => {
+      expect(typeof chains.searchUserParams).toStrictEqual('function');
+    });
+
+    describe('returned chain', () => {
+      it('given an empty object, parses and returns it with sensible defaults', async () => {
+        const parsed = await chains.searchUserParams().parseAsync({});
+
+        expect(parsed).toStrictEqual(defaults);
+      });
+
+      it('given an object with valid properties, parses and returns it', async () => {
+        const input = {
+          cursor: undefined,
+          q: 'Some string query',
+          take: '20',
+        };
+        const parsed = await chains.searchUserParams().parseAsync(input);
+
+        expect(parsed).toStrictEqual({
+          ...defaults,
+          ...input,
+          take: parseInt(input.take, 10)
+        });
+      });
+
+      it('given an object with a valid messageId cursor, returns it', async () => {
+        const user = await dbHelpers.postUser(dbChatParticipantData);
+
+        const input = {
+          cursor: user.id,
+        };
+        const parsed = await chains.searchUserParams().parseAsync(input);
+
+        expect(parsed).toStrictEqual({
+          ...defaults,
+          ...input,
+        });
+      });
+
+      it('given an object with an invalid userId cursor, throws an error', async () => {
+        const input = {
+          cursor: 'invalid-user-id',
+        };
+        const parsed = await chains.searchUserParams().safeParseAsync(input);
+
+        expect(parsed.success).toStrictEqual(false);
+        // biome-ignore lint: if parsed.success is false, error must be present.
+        expect(z.treeifyError(parsed.error!)).toStrictEqual({
+          errors: [],
+          properties: {
+            cursor: {
+              errors: ['User does not exist'],
+            },
+          },
+        });
+      });
+    });
+  });
 });
