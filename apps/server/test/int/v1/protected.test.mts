@@ -12,6 +12,26 @@ beforeEach(dbHelpers.clearDb);
 describe('/v1/chat', () => {
   const baseUrl = '/v1/chat';
 
+  describe('GET', () => {
+    it('given no access token header, returns status code 401', async () => {
+      const response = await request(server).get(baseUrl);
+
+      expect(response.status).toStrictEqual(401);
+    });
+
+    it('given a valid access token header, allows access', async () => {
+      const bearerToken = await createLoggedInUserAndGetBearerHeader(
+        dbData.dbUserData,
+      );
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', bearerToken);
+
+      expect(response.status).toStrictEqual(200);
+    });
+  });
+
   describe('POST', () => {
     it('given no access token header, returns status code 401', async () => {
       const response = await request(server).post(baseUrl);

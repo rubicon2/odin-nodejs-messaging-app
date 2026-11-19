@@ -19,6 +19,7 @@ export const chat = Router()
   .use('/:chatId/invite', loadProtectedRouteMiddleware, invite)
   .use('/:chatId/message', loadProtectedRouteMiddleware, message)
   .post('/', loadProtectedRouteMiddleware, controller.post)
+  .get('/', loadProtectedRouteMiddleware, controller.getMany)
   .post(
     '/:chatId/leave',
     loadProtectedRouteMiddleware,

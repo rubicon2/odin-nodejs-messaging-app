@@ -187,3 +187,46 @@ export const leave: RequestHandler = async (req, res, next) => {
     return next(error);
   }
 };
+
+export const getMany: RequestHandler = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) throw new Error('No user in req.user');
+
+    // Get the chats the user is part of.
+    const chats = await db.chat.findMany({
+      ...chatResourceArgs,
+      where: {
+        participants: {
+          some: {
+            id: user.id,
+          },
+        },
+      },
+      orderBy: [
+        {
+          title: 'asc',
+        },
+        {
+          // Tie-breaker to ensure consistent ordering,
+          // since many chats can have the same title.
+          id: 'asc',
+        },
+      ],
+    });
+
+    // We want to return all user chats at once, so instead
+    // of using total and pageSize, just use chats.length.
+    const meta = createResponseBody.pagedResponseCursorMeta(
+      chats.length,
+      chats.length,
+      null,
+      null,
+      null,
+    );
+
+    return res.send(createResponseBody.successPagedCursor(meta, chats));
+  } catch (error) {
+    return next(error);
+  }
+};

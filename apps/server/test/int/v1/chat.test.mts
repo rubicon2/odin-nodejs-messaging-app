@@ -267,6 +267,74 @@ describe(baseUrl, () => {
       );
     });
   });
+
+  describe('GET', () => {
+    it("returns status code 200 and returns the logged in user's chats", async () => {
+      const loggedInUser = dbData.dbUserData;
+      const accessToken =
+        await createLoggedInUserAndGetBearerHeader(loggedInUser);
+
+      // Post some chats for the user.
+      const chatA = await dbHelpers.postChat(dbData.chatData());
+      await dbHelpers.addUserToChat(loggedInUser.id, chatA.id);
+
+      // Get chat with resource args so it is easier to compare.
+      const chatResourceA = await db.chat.findUnique({
+        ...chatResourceArgs,
+        where: {
+          id: chatA.id,
+        },
+      });
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken);
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 1,
+            pageSize: 1,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          // biome-ignore lint: We know that chatResourceA is not null.
+          results: [convertObjectDatesToStrings(chatResourceA!)],
+        },
+      });
+    });
+
+    it("does not return chats the user isn't a part of", async () => {
+      const loggedInUser = dbData.dbUserData;
+      const accessToken =
+        await createLoggedInUserAndGetBearerHeader(loggedInUser);
+
+      // Post some chats, but don't add user to the participants.
+      await dbHelpers.postChat(dbData.chatData());
+
+      const response = await request(server)
+        .get(baseUrl)
+        .set('Authorization', accessToken);
+
+      expect(response.status).toStrictEqual(200);
+      expect(response.body).toStrictEqual({
+        status: 'success',
+        data: {
+          meta: {
+            total: 0,
+            pageSize: 0,
+            cursor: null,
+            previous: null,
+            next: null,
+          },
+          results: [],
+        },
+      });
+    });
+  });
 });
 
 describe(`${baseUrl}/:chatId`, () => {
