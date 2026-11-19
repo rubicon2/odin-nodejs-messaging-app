@@ -79,7 +79,7 @@ const dbChatData = dbData.chatData();
 
 const fakeMessageData = fakeData.createFakeMessageDataMultiple(
   dbChatData.id,
-  50,
+  51,
 );
 
 const baseUrl = '/v1/chat';
@@ -366,7 +366,9 @@ describe('/v1/chat/:chatId/message', () => {
           });
 
           const defaultPageSize = 10;
-          const expectedPageCount = messages.length / defaultPageSize;
+          const expectedPageCount = Math.ceil(
+            messages.length / defaultPageSize,
+          );
 
           // Just make sure we have enough to page through at least once.
           expect(expectedPageCount).toBeGreaterThan(1);
