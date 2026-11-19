@@ -72,7 +72,6 @@ describe('fields', () => {
 describe('chains', () => {
   describe('searchMessageParams', () => {
     const defaults = {
-      skip: 0,
       take: 10,
     };
 
@@ -82,22 +81,15 @@ describe('chains', () => {
 
     describe('returned chain', () => {
       it('given an empty object, parses and returns it with sensible defaults', async () => {
-        await dbHelpers.postUser(dbChatParticipantData);
-        await dbHelpers.postChat(dbChatData);
-
         const parsed = await chains.searchMessageParams().parseAsync({});
 
         expect(parsed).toStrictEqual(defaults);
       });
 
       it('given an object with valid properties, parses and returns it', async () => {
-        await dbHelpers.postUser(dbChatParticipantData);
-        await dbHelpers.postChat(dbChatData);
-
         const input = {
           cursor: undefined,
           q: 'Some string query',
-          skip: 10,
           take: 20,
         };
         const parsed = await chains.searchMessageParams().parseAsync(input);
