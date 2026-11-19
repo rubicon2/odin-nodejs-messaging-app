@@ -32,6 +32,10 @@ describe('/v1/chat', () => {
       expect(response.status).toStrictEqual(400);
     });
   });
+});
+
+describe('/v1/chat/:chatId', () => {
+  const baseUrl = '/v1/chat';
 
   describe('PATCH', () => {
     it('given no access token header, returns status code 401', async () => {
@@ -121,7 +125,6 @@ describe('/v1/chat', () => {
 });
 
 describe('/v1/chat/:chatId/invite', () => {
-  const dbInvitedUserData = dbData.dbUserData2;
   const baseUrl = '/v1/chat';
 
   describe('POST', () => {
@@ -169,6 +172,11 @@ describe('/v1/chat/:chatId/invite', () => {
       });
     });
   });
+});
+
+describe('/v1/chat/:chatId/invite/:inviteId', () => {
+  const dbInvitedUserData = dbData.dbUserData2;
+  const baseUrl = '/v1/chat';
 
   describe('DELETE', () => {
     it('given no access token header, returns status code 401', async () => {
