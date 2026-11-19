@@ -129,12 +129,10 @@ describe('chains', () => {
     // So the defaults don't have to be typed manually over and over.
     const defaultOutput = {
       take: 10,
-      skip: 0,
     };
 
     const goodInput = {
       take: '10',
-      skip: '50',
       q: 'my query text',
     };
 
@@ -146,7 +144,6 @@ describe('chains', () => {
           ...goodInput,
           // These get coerced into numbers.
           take: parseInt(goodInput.take, 10),
-          skip: parseInt(goodInput.skip, 10),
         });
       });
 
@@ -156,10 +153,6 @@ describe('chains', () => {
         it('has a take of 10', () => {
           expect(output.take).toStrictEqual(10);
         });
-
-        it('has a skip of 0', () => {
-          expect(output.skip).toStrictEqual(0);
-        });
       });
 
       it('coerces a non-string q parameter into a string', () => {
@@ -167,22 +160,6 @@ describe('chains', () => {
         expect(output).toStrictEqual({
           ...defaultOutput,
           q: '97',
-        });
-      });
-
-      it('coerces a non-string cursor parameter into a string', () => {
-        const output = chains.searchParams.parse({ cursor: 97 });
-        expect(output).toStrictEqual({
-          ...defaultOutput,
-          cursor: '97',
-        });
-      });
-
-      it('coerces a string number skip parameter into a number', () => {
-        const output = chains.searchParams.parse({ skip: '97' });
-        expect(output).toStrictEqual({
-          ...defaultOutput,
-          skip: 97,
         });
       });
 
@@ -218,6 +195,173 @@ describe('chains', () => {
           badInput: { take: -1 },
           expectedErrorMsg: 'Should be a positive number',
         },
+      ])(
+        'returns an appropriate error when given $testType',
+        ({ badInput, expectedErrorMsg }) => {
+          expect(() =>
+            chains.searchParams.parse({ ...goodInput, ...badInput }),
+          ).toThrow(expectedErrorMsg);
+        },
+      );
+    });
+  });
+
+  describe('searchParamsCursor', () => {
+    // So the defaults don't have to be typed manually over and over.
+    const defaultOutput = {
+      take: 10,
+    };
+
+    const goodInput = {
+      cursor: 'some-id',
+      q: 'my query text',
+      take: '10',
+    };
+
+    describe('success', () => {
+      it('returns a typed object with the expected fields and types', () => {
+        // If something is wrong, zod will throw an error and the test will fail.
+        const output = chains.searchParamsCursor.parse(goodInput);
+        expect(output).toStrictEqual({
+          ...goodInput,
+          // These get coerced into numbers.
+          take: parseInt(goodInput.take, 10),
+        });
+      });
+
+      describe('default values', () => {
+        const output = chains.searchParamsCursor.parse({});
+
+        it('has a take of 10', () => {
+          expect(output.take).toStrictEqual(10);
+        });
+      });
+
+      it('coerces a non-string q parameter into a string', () => {
+        const output = chains.searchParamsCursor.parse({ q: 97 });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          q: '97',
+        });
+      });
+
+      it('coerces a non-string cursor parameter into a string', () => {
+        const output = chains.searchParamsCursor.parse({ cursor: 97 });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          cursor: '97',
+        });
+      });
+
+      it('coerces a string number take parameter into a number', () => {
+        const output = chains.searchParamsCursor.parse({ take: '97' });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          take: 97,
+        });
+      });
+    });
+
+    describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.searchParamsCursor.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
+      it.each([
+        {
+          testType: 'non-number take',
+          badInput: { take: 'a string' },
+          expectedErrorMsg: 'Should be a number',
+        },
+        {
+          testType: 'non-integer take',
+          badInput: { take: '3.14' },
+          expectedErrorMsg: 'Should be a whole number',
+        },
+        {
+          testType: 'negative take',
+          badInput: { take: -1 },
+          expectedErrorMsg: 'Should be a positive number',
+        },
+      ])(
+        'returns an appropriate error when given $testType',
+        ({ badInput, expectedErrorMsg }) => {
+          expect(() =>
+            chains.searchParamsCursor.parse({ ...goodInput, ...badInput }),
+          ).toThrow(expectedErrorMsg);
+        },
+      );
+    });
+  });
+
+  describe('searchParamsOffset', () => {
+    // So the defaults don't have to be typed manually over and over.
+    const defaultOutput = {
+      skip: 0,
+      take: 10,
+    };
+
+    const goodInput = {
+      skip: '10',
+      q: 'my query text',
+      take: '10',
+    };
+
+    describe('success', () => {
+      it('returns a typed object with the expected fields and types', () => {
+        // If something is wrong, zod will throw an error and the test will fail.
+        const output = chains.searchParamsOffset.parse(goodInput);
+        expect(output).toStrictEqual({
+          ...goodInput,
+          // These get coerced into numbers.
+          skip: parseInt(goodInput.skip, 10),
+          take: parseInt(goodInput.take, 10),
+        });
+      });
+
+      describe('default values', () => {
+        const output = chains.searchParamsOffset.parse({});
+
+        it('has a take of 10', () => {
+          expect(output.take).toStrictEqual(10);
+        });
+      });
+
+      it('coerces a non-string q parameter into a string', () => {
+        const output = chains.searchParamsOffset.parse({ q: 97 });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          q: '97',
+        });
+      });
+
+      it('coerces a string number skip parameter into a number', () => {
+        const output = chains.searchParamsOffset.parse({ skip: '97' });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          skip: 97,
+        });
+      });
+
+      it('coerces a string number take parameter into a number', () => {
+        const output = chains.searchParamsOffset.parse({ take: '97' });
+        expect(output).toStrictEqual({
+          ...defaultOutput,
+          take: 97,
+        });
+      });
+    });
+
+    describe('fail', () => {
+      it('given undefined input, returns an appropriate error', () => {
+        expect(() => chains.searchParamsOffset.parse(undefined)).toThrow(
+          'Should be an object',
+        );
+      });
+
+      it.each([
         {
           testType: 'non-number skip',
           badInput: { skip: 'a string' },
@@ -233,11 +377,26 @@ describe('chains', () => {
           badInput: { skip: -1 },
           expectedErrorMsg: 'Should be a positive number',
         },
+        {
+          testType: 'non-number take',
+          badInput: { take: 'a string' },
+          expectedErrorMsg: 'Should be a number',
+        },
+        {
+          testType: 'non-integer take',
+          badInput: { take: '3.14' },
+          expectedErrorMsg: 'Should be a whole number',
+        },
+        {
+          testType: 'negative take',
+          badInput: { take: -1 },
+          expectedErrorMsg: 'Should be a positive number',
+        },
       ])(
         'returns an appropriate error when given $testType',
         ({ badInput, expectedErrorMsg }) => {
           expect(() =>
-            chains.searchParams.parse({ ...goodInput, ...badInput }),
+            chains.searchParamsOffset.parse({ ...goodInput, ...badInput }),
           ).toThrow(expectedErrorMsg);
         },
       );
@@ -248,14 +407,12 @@ describe('chains', () => {
     // So the defaults don't have to be typed manually over and over.
     const defaultOutput = {
       take: 10,
-      skip: 0,
       orderBy: ['handle'],
       sortOrder: ['asc'],
     };
 
     const goodInput = {
       take: '10',
-      skip: '50',
       cursor: 'some-id-cursor',
       orderBy: ['id', 'handle', 'displayName', 'createdAt', 'updatedAt'],
       sortOrder: ['asc'],
@@ -270,7 +427,6 @@ describe('chains', () => {
           ...goodInput,
           // These get coerced into numbers.
           take: 10,
-          skip: 50,
         });
       });
 
@@ -279,10 +435,6 @@ describe('chains', () => {
 
         it('has a take of 10', () => {
           expect(output.take).toStrictEqual(10);
-        });
-
-        it('has a skip of 0', () => {
-          expect(output.skip).toStrictEqual(0);
         });
 
         it('orders by ascending user handle', () => {
@@ -331,21 +483,6 @@ describe('chains', () => {
         {
           testType: 'negative take',
           badInput: { take: -1 },
-          expectedErrorMsg: 'Should be a positive number',
-        },
-        {
-          testType: 'non-number skip',
-          badInput: { skip: 'a string' },
-          expectedErrorMsg: 'Should be a number',
-        },
-        {
-          testType: 'non-integer skip',
-          badInput: { skip: '3.14' },
-          expectedErrorMsg: 'Should be a whole number',
-        },
-        {
-          testType: 'negative skip',
-          badInput: { skip: -1 },
           expectedErrorMsg: 'Should be a positive number',
         },
         {

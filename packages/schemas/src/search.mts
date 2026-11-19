@@ -46,14 +46,24 @@ type Take = z.infer<typeof take>;
 const searchParams = z.object(
   {
     take,
-    skip,
-    cursor: cursor.optional(),
     q: q.optional(),
   },
   notObjectMsg(),
 );
 
 type SearchParams = z.infer<typeof searchParams>;
+
+const searchParamsCursor = searchParams.extend({
+  cursor: cursor.optional(),
+});
+
+type SearchParamsCursor = z.infer<typeof searchParamsCursor>;
+
+const searchParamsOffset = searchParams.extend({
+  skip,
+});
+
+type SearchParamsOffset = z.infer<typeof searchParamsOffset>;
 
 type SearchUserSortColumn =
   | 'id'
@@ -86,7 +96,7 @@ const searchUserSortColumn = z.coerce
  * Same as regular searchParams, but different
  * default orderBy and sortOrder parameters.
  */
-const searchUserParams = searchParams.extend({
+const searchUserParams = searchParamsCursor.extend({
   orderBy: arrayPreprocesses
     .ensureArray(searchUserSortColumn)
     .default(['handle']),
@@ -106,6 +116,8 @@ export const fields = {
 
 export const chains = {
   searchParams,
+  searchParamsCursor,
+  searchParamsOffset,
   searchUserParams,
 };
 
@@ -113,6 +125,8 @@ export type {
   Cursor,
   Q,
   SearchParams,
+  SearchParamsCursor,
+  SearchParamsOffset,
   SearchUserParams,
   SearchUserSortColumn,
   Skip,
