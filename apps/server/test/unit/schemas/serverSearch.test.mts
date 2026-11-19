@@ -43,6 +43,30 @@ describe('fields', () => {
       });
     });
   });
+
+  describe('userCursor', () => {
+    describe('success', () => {
+      it('given a valid user id, returns it', async () => {
+        const user = await dbHelpers.postUser(dbChatParticipantData);
+
+        const parseResult = await fields.userCursor.parseAsync(user.id);
+        expect(parseResult).toStrictEqual(user.id);
+      });
+
+      it('given undefined, returns it without throwing an error', async () => {
+        const parseResult = await fields.userCursor.parseAsync(undefined);
+        expect(parseResult).toStrictEqual(undefined);
+      });
+    });
+
+    describe('fail', () => {
+      it('given an invalid user id, throws an error', async () => {
+        await expect(() =>
+          fields.userCursor.parseAsync('invalid-id'),
+        ).rejects.toThrow('User does not exist');
+      });
+    });
+  });
 });
 
 describe('chains', () => {

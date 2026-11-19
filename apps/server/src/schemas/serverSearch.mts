@@ -15,6 +15,12 @@ const messageCursor = searchFields.cursor
     return isCursorIdValid;
   }, 'Message does not exist');
 
+const userCursor = searchFields.cursor.optional().refine(async (userId) => {
+  if (userId === undefined) return true;
+  const isUserIdValid = await refinements.userId(userId);
+  return isUserIdValid;
+}, 'User does not exist');
+
 const searchMessageParams = () =>
   searchChains.searchParams.extend({
     cursor: messageCursor,
@@ -22,6 +28,7 @@ const searchMessageParams = () =>
 
 export const fields = {
   messageCursor,
+  userCursor,
 };
 
 export const chains = {
