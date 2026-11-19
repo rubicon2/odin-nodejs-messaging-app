@@ -3,13 +3,13 @@ import type {
   UserWhereInput,
 } from '@repo/db/prisma/models';
 import * as createResponseBody from '@repo/response-json';
-import { chains as searchChains } from '@repo/schemas/search';
 import type { RequestHandler } from 'express';
 import { client as db } from '../../db/client.mjs';
 import type { UserResource } from '../../db/userResource.mjs';
 import { userResourceOmit } from '../../db/userResource.mjs';
 import { hash } from '../../ext/password.mjs';
 import { sendFailValidationResponse } from '../../ext/sendFailValidationResponse.mjs';
+import { chains as searchChains } from '../../schemas/serverSearch.mjs';
 import { chains } from '../../schemas/serverUser.mjs';
 
 export const post: RequestHandler = async (req, res, next) => {
@@ -113,7 +113,9 @@ export const getOne: RequestHandler = (req, res, next) => {
 
 export const getMany: RequestHandler = async (req, res, next) => {
   try {
-    const parseResult = searchChains.searchUserParams.safeParse(req.query);
+    const parseResult = await searchChains
+      .searchUserParams()
+      .safeParseAsync(req.query);
     if (!parseResult.success) {
       return sendFailValidationResponse(req, res, parseResult.error);
     }
@@ -152,8 +154,7 @@ export const getMany: RequestHandler = async (req, res, next) => {
       parsedData.cursor === undefined ? undefined : { id: parsedData.cursor };
 
     const users = await db.user.findMany({
-      take: parsedData.take,
-      skip: parsedData.skip,
+      take: parsedData.take + 1,
       cursor,
       where,
       orderBy,
@@ -165,12 +166,17 @@ export const getMany: RequestHandler = async (req, res, next) => {
       orderBy,
     });
 
-    const meta = createResponseBody.pagedResponseOffsetMeta(
+    const results = users.slice(0, parsedData.take);
+    const nextCursor = users[parsedData.take];
+
+    const meta = createResponseBody.pagedResponseCursorMeta(
       total,
       parsedData.take,
-      parsedData.skip,
+      parsedData.cursor,
+      null,
+      nextCursor?.id,
     );
-    return res.json(createResponseBody.successPagedOffset(meta, users));
+    return res.json(createResponseBody.successPagedCursor(meta, results));
   } catch (error) {
     return next(error);
   }

@@ -1,6 +1,5 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
 import type { Prisma } from '@repo/db/prisma/client';
-import { pagedResponseOffsetMeta } from '@repo/response-json';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -352,7 +351,13 @@ describe(baseUrl, () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         data: {
-          meta: pagedResponseOffsetMeta(fakeUserCount, 10, 0),
+          meta: {
+            pageSize: 10,
+            total: fakeUserCount,
+            cursor: null,
+            previous: null,
+            next: expect.any(String),
+          },
           results: convertArrayDatesToStrings(firstTenResults),
         },
       });
@@ -388,7 +393,14 @@ describe(baseUrl, () => {
             status: 'success',
             data: {
               // Total is 1 since there should be only one user that matches q.
-              meta: pagedResponseOffsetMeta(1, 10, 0),
+              meta: {
+                pageSize: 10,
+                total: 1,
+                cursor: null,
+                previous: null,
+                // Next cursor is null since there is only 1 result.
+                next: null,
+              },
               results: convertArrayDatesToStrings([userToFindByHandle]),
             },
           });
@@ -422,7 +434,14 @@ describe(baseUrl, () => {
             status: 'success',
             data: {
               // Total is 1 since there should be only one user that matches q.
-              meta: pagedResponseOffsetMeta(1, 10, 0),
+              meta: {
+                pageSize: 10,
+                total: 1,
+                cursor: null,
+                previous: null,
+                // Next cursor is null since there is only 1 result.
+                next: null,
+              },
               results: convertArrayDatesToStrings([userToFindByHandle]),
             },
           });
@@ -629,51 +648,55 @@ describe(baseUrl, () => {
         });
       });
 
-      describe('skip', () => {
-        // Data goes here so we don't have to
-        // re-generate on every test case.
-        const userData: Prisma.UserModel[] = [];
-        for (let i = 0; i < 50; i++) {
-          userData.push(fakeData.createFakeUserData());
-        }
+      describe('cursor', () => {
+        it('given a string, can be used to page through results until the end', async () => {
+          const accessToken =
+            await createLoggedInUserAndGetBearerHeader(dbUserData);
 
-        it('given a number, can be used to page through results until the end', async () => {
           const users = await db.user.createManyAndReturn({
-            data: userData,
-            omit: {
-              hash: true,
-            },
+            data: fakeUserData,
           });
 
+          // We have created logged in user, and posted fake data, hence plus 1.
+          const totalUsers = users.length + 1;
           const defaultPageSize = 10;
-          const expectedPageCount = users.length / defaultPageSize;
+          const expectedPageCount = Math.ceil(totalUsers / defaultPageSize);
 
-          let skip = 0;
+          // Just make sure we have enough to page through at least once.
+          expect(expectedPageCount).toBeGreaterThan(1);
+
+          let cursor: string | undefined;
           let pageCount = 0;
 
           let response: Response;
 
           do {
-            response = await request(server).get(baseUrl).query({
-              skip,
-            });
+            response = await request(server)
+              .get(baseUrl)
+              .set('Authorization', accessToken)
+              .query({
+                cursor,
+              });
 
             expect(response.status).toStrictEqual(200);
-            expect(response.body.data.meta).toStrictEqual(
-              pagedResponseOffsetMeta(users.length, defaultPageSize, skip),
-            );
 
-            skip += response.body.data.results.length;
+            cursor = response.body.data.meta.next;
             pageCount++;
-          } while (!response.body.data.meta.atLastPage);
+          } while (response.body.data.meta.next !== null);
 
           expect(pageCount).toStrictEqual(expectedPageCount);
         });
 
-        it('given a non-number, responds with status code 400 and a message', async () => {
-          const response = await request(server).get(baseUrl).query({
-            skip: 'invalid-value',
-          });
+        it('given an invalid message id, responds with status code 400 and a message', async () => {
+          const accessToken =
+            await createLoggedInUserAndGetBearerHeader(dbUserData);
+
+          const response = await request(server)
+            .get(baseUrl)
+            .set('Authorization', accessToken)
+            .query({
+              cursor: 'invalid-id',
+            });
 
           expect(response.status).toStrictEqual(400);
           expect(response.body).toStrictEqual({
@@ -681,27 +704,8 @@ describe(baseUrl, () => {
             data: {
               errors: [],
               properties: {
-                skip: {
-                  errors: ['Should be a number'],
-                },
-              },
-            },
-          });
-        });
-
-        it('given a negative number, responds with status code 400 and a message', async () => {
-          const response = await request(server).get(baseUrl).query({
-            skip: -1,
-          });
-
-          expect(response.status).toStrictEqual(400);
-          expect(response.body).toStrictEqual({
-            status: 'fail-validation',
-            data: {
-              errors: [],
-              properties: {
-                skip: {
-                  errors: ['Should be a positive number'],
+                cursor: {
+                  errors: ['User does not exist'],
                 },
               },
             },
@@ -718,7 +722,7 @@ describe(baseUrl, () => {
             // way we will know for sure that the page size is limited by the parameter.
             expect(fakeUserData.length).greaterThanOrEqual(50);
             // Post the fake users and create one extra for a total of 51.
-            const users = await db.user.createManyAndReturn({
+            await db.user.createManyAndReturn({
               data: [...fakeUserData, fakeData.createFakeUserData()],
             });
 
@@ -727,16 +731,14 @@ describe(baseUrl, () => {
             });
 
             expect(response.status).toStrictEqual(200);
-            expect(response.body.data.meta).toStrictEqual(
-              pagedResponseOffsetMeta(users.length, take, 0),
-            );
+            expect(response.body.data.meta.pageSize).toStrictEqual(take);
             expect(response.body.data.results.length).toStrictEqual(take);
           },
         );
 
         it('given a non-number, responds with status code 400 and a message', async () => {
           const response = await request(server).get(baseUrl).query({
-            skip: 'invalid-value',
+            take: 'invalid-value',
           });
 
           expect(response.status).toStrictEqual(400);
@@ -745,7 +747,7 @@ describe(baseUrl, () => {
             data: {
               errors: [],
               properties: {
-                skip: {
+                take: {
                   errors: ['Should be a number'],
                 },
               },
@@ -755,7 +757,7 @@ describe(baseUrl, () => {
 
         it('given a decimal number, responds with status code 400 and a message', async () => {
           const response = await request(server).get(baseUrl).query({
-            skip: 3.14,
+            take: 3.14,
           });
 
           expect(response.status).toStrictEqual(400);
@@ -764,7 +766,7 @@ describe(baseUrl, () => {
             data: {
               errors: [],
               properties: {
-                skip: {
+                take: {
                   errors: ['Should be a whole number'],
                 },
               },

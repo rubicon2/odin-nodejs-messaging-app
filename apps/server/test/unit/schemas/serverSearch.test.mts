@@ -137,7 +137,7 @@ describe('chains', () => {
     const defaults = {
       take: 10,
       orderBy: ['handle'],
-      sortOrder: ['asc']
+      sortOrder: ['asc'],
     };
 
     it('is a function', () => {
@@ -162,7 +162,7 @@ describe('chains', () => {
         expect(parsed).toStrictEqual({
           ...defaults,
           ...input,
-          take: parseInt(input.take, 10)
+          take: parseInt(input.take, 10),
         });
       });
 
