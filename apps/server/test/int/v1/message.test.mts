@@ -1,9 +1,9 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
+import { messageResourceArgs } from '@repo/server-resources/message';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { client as db } from '../../../src/db/client.mjs';
-import { messageResourceArgs } from '../../../src/db/messageResource.mts';
 import { server } from '../../../src/server.mjs';
 import { createLoggedInUserAndGetBearerHeader } from '../../helpers/auth.mjs';
 import * as dbHelpers from '../../helpers/db.mjs';

@@ -1,8 +1,8 @@
 import { convertObjectDatesToStrings } from '@repo/all-dates-to-iso-strings';
+import { inviteResourceArgs } from '@repo/server-resources/invite';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { client as db } from '../../../src/db/client.mjs';
-import { inviteResourceArgs } from '../../../src/db/inviteResource.mts';
 import { server } from '../../../src/server.mjs';
 import { createLoggedInUserAndGetBearerHeader } from '../../helpers/auth.mjs';
 import * as dbHelpers from '../../helpers/db.mjs';

@@ -1,7 +1,7 @@
 import { convertObjectDatesToStrings } from '@repo/all-dates-to-iso-strings';
+import { chatResourceArgs } from '@repo/server-resources/chat';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { chatResourceArgs } from '../../../src/db/chatResource.mts';
 import { client as db } from '../../../src/db/client.mjs';
 import { server } from '../../../src/server.mjs';
 import {
