@@ -252,7 +252,7 @@ export const leave: RequestHandler = async (req, res, next) => {
       });
     }
 
-    return res.json(createResponseBody.success({}, 'Successfully left chat'));
+    return res.json(createResponseBody.success('Successfully left chat'));
   } catch (error) {
     return next(error);
   }

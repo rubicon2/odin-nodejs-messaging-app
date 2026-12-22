@@ -295,7 +295,6 @@ describe('/v1/invite/:inviteId/accept', () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         message: 'Successfully accepted invite',
-        data: {},
       });
     });
 
@@ -409,7 +408,6 @@ describe('/v1/invite/:inviteId/reject', () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         message: 'Successfully rejected invite',
-        data: {},
       });
     });
 

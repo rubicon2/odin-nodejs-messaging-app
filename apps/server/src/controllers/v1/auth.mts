@@ -102,7 +102,7 @@ export const logout: RequestHandler = async (_req, res, next) => {
      * But that kind of stuff is not required for this project.
      */
     res.clearCookie('refresh');
-    return res.json(createResponseBody.success({}, 'Successfully logged out'));
+    return res.json(createResponseBody.success('Successfully logged out'));
   } catch (error) {
     return next(error);
   }

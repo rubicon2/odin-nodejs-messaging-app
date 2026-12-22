@@ -829,7 +829,6 @@ describe(`${baseUrl}/:chatId/leave`, () => {
           expect(response.body).toStrictEqual({
             status: 'success',
             message: 'Successfully left chat',
-            data: {},
           });
         });
 

@@ -66,18 +66,13 @@ export function pagedResponseCursorMeta(
 
 export interface SuccessResponseBody {
   status: 'success';
-  data: Record<string, unknown>;
   message?: string | undefined;
 }
 
-export function success(
-  data: Record<string, unknown>,
-  message?: string,
-): SuccessResponseBody {
+export function success(message?: string): SuccessResponseBody {
   return {
     status: 'success',
     message,
-    data,
   };
 }
 

@@ -31,9 +31,7 @@ export const accept: RequestHandler = async (req, res, next) => {
       });
     });
 
-    return res.json(
-      createResponseBody.success({}, 'Successfully accepted invite'),
-    );
+    return res.json(createResponseBody.success('Successfully accepted invite'));
   } catch (error) {
     return next(error);
   }
@@ -51,9 +49,7 @@ export const reject: RequestHandler = async (req, res, next) => {
       },
     });
 
-    return res.json(
-      createResponseBody.success({}, 'Successfully rejected invite'),
-    );
+    return res.json(createResponseBody.success('Successfully rejected invite'));
   } catch (error) {
     return next(error);
   }

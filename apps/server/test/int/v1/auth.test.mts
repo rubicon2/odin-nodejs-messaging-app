@@ -165,7 +165,6 @@ describe(`${baseUrl}/logout`, () => {
       expect(response.body).toStrictEqual({
         status: 'success',
         message: 'Successfully logged out',
-        data: {},
       });
     });
 
