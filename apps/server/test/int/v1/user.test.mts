@@ -1,10 +1,10 @@
 import { convertArrayDatesToStrings } from '@repo/all-dates-to-iso-strings';
 import type { Prisma } from '@repo/db/prisma/client';
+import type { UserResource } from '@repo/server-resources/user';
 import type { Response } from 'supertest';
 import request from 'supertest';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { client as db } from '../../../src/db/client.mts';
-import type { UserResource } from '../../../src/db/userResource.mts';
 import { server } from '../../../src/server.mjs';
 import { createLoggedInUserAndGetBearerHeader } from '../../helpers/auth.mts';
 import * as dbHelpers from '../../helpers/db.mjs';
