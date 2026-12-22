@@ -825,7 +825,8 @@ describe(`${baseUrl}/:chatId/leave`, () => {
             .post(`${baseUrl}/${chat.id}/leave`)
             .set('Authorization', accessToken);
 
-          // expect(response.status).toStrictEqual(200);
+          expect(response.status).toStrictEqual(200);
+
           expect(response.body).toStrictEqual({
             status: 'success',
             message: 'Successfully left chat',
