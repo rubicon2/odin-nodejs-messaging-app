@@ -194,3 +194,30 @@ export function error(message: string): ErrorResponseBody {
     message,
   };
 }
+
+/**
+ * Compound types so the consumer can import the one
+ * for the api route and narrow the type down via the
+ * status property and discriminated unions, instead of
+ * having to import ErrorResponseBody, FailResponseBody,
+ * etc. separately.
+ */
+export type ResponseBody =
+  | ErrorResponseBody
+  | FailResponseBody
+  | SuccessResponseBody;
+export type ResponseBodySingle<ResourceType, SchemaType> =
+  | ErrorResponseBody
+  | FailResponseBody
+  | FailValidationResponseBody<SchemaType>
+  | SuccessResponseBodySingle<ResourceType>;
+export type ResponseBodyPagedCursor<ResourceType, SchemaType> =
+  | ErrorResponseBody
+  | FailResponseBody
+  | FailValidationResponseBody<SchemaType>
+  | SuccessResponseBodyPagedCursor<ResourceType>;
+export type ResponseBodyPagedOffset<ResourceType, SchemaType> =
+  | ErrorResponseBody
+  | FailResponseBody
+  | FailValidationResponseBody<SchemaType>
+  | SuccessResponseBodyPagedOffset<ResourceType>;
