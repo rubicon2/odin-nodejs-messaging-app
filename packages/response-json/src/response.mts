@@ -81,16 +81,17 @@ export function success(
   };
 }
 
-export interface SuccessResponseBodySingle<T> extends SuccessResponseBody {
+export interface SuccessResponseBodySingle<ResourceType>
+  extends SuccessResponseBody {
   data: {
-    item: T;
+    item: ResourceType;
   };
 }
 
-export function successSingle<T>(
-  item: T,
+export function successSingle<ResourceType>(
+  item: ResourceType,
   message?: string,
-): SuccessResponseBodySingle<T> {
+): SuccessResponseBodySingle<ResourceType> {
   return {
     status: 'success',
     message,
@@ -100,18 +101,19 @@ export function successSingle<T>(
   };
 }
 
-export interface SuccessResponseBodyPagedCursor<T> extends SuccessResponseBody {
+export interface SuccessResponseBodyPagedCursor<ResourceType>
+  extends SuccessResponseBody {
   data: {
     meta: PagedResponseCursorMeta;
-    results: T[];
+    results: ResourceType[];
   };
 }
 
-export function successPagedCursor<T>(
+export function successPagedCursor<ResourceType>(
   meta: PagedResponseCursorMeta,
-  results: T[],
+  results: ResourceType[],
   message?: string,
-): SuccessResponseBodyPagedCursor<T> {
+): SuccessResponseBodyPagedCursor<ResourceType> {
   return {
     status: 'success',
     message,
@@ -122,18 +124,19 @@ export function successPagedCursor<T>(
   };
 }
 
-export interface SuccessResponseBodyPagedOffset<T> extends SuccessResponseBody {
+export interface SuccessResponseBodyPagedOffset<ResourceType>
+  extends SuccessResponseBody {
   data: {
     meta: PagedResponseOffsetMeta;
-    results: T[];
+    results: ResourceType[];
   };
 }
 
-export function successPagedOffset<T>(
+export function successPagedOffset<ResourceType>(
   meta: PagedResponseOffsetMeta,
-  results: T[],
+  results: ResourceType[],
   message?: string,
-): SuccessResponseBodyPagedOffset<T> {
+): SuccessResponseBodyPagedOffset<ResourceType> {
   return {
     status: 'success',
     message,
@@ -164,16 +167,16 @@ export function fail(message: string): FailResponseBody {
  * A fail validation response body should be
  * sent when the user provides invalid input.
  */
-export interface FailValidationResponseBody<T> {
+export interface FailValidationResponseBody<SchemaType> {
   status: 'fail-validation';
-  data: ValidationErrors<T>;
+  data: ValidationErrors<SchemaType>;
   message?: string | undefined;
 }
 
-export function failValidation<T>(
-  data: ValidationErrors<T>,
+export function failValidation<SchemaType>(
+  data: ValidationErrors<SchemaType>,
   message?: string,
-): FailValidationResponseBody<T> {
+): FailValidationResponseBody<SchemaType> {
   return {
     status: 'fail-validation',
     message,
